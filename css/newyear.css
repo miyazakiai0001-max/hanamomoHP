@@ -131,3 +131,15 @@
   border:2.5px solid #d4a017;box-shadow:0 4px 0 #b8860b;transition:transform .15s,box-shadow .15s,background .2s,color .2s}
 .ny-tabs .tabs a:hover{transform:translateY(3px);box-shadow:0 1px 0 #b8860b;background:linear-gradient(180deg,#d5192d,#a3101f);color:#fff3cf;border-color:#8a0f1f}
 @media (max-width:760px){.ny-points ol{grid-template-columns:1fr;padding:0 14px}.ny-tabs .tabs a{padding:9px 16px;font-size:.88rem}}
+
+/* 今年の新作スポットライト */
+.ny-spot{display:grid;grid-template-columns:260px 1fr;gap:30px;align-items:center;margin-top:40px;padding:26px 34px;border-radius:26px;position:relative;
+  background:linear-gradient(120deg,#fff8e0,#fde8a6);box-shadow:0 0 0 3px #d4a017,0 0 0 7px #fff3cf,0 0 0 9px #b8860b,0 22px 38px -20px rgba(110,10,20,.55)}
+.spot-img{display:block;border-radius:22px;overflow:hidden;background:#fff;padding:8px;border:3px solid #e2b53a;transform:rotate(-3deg);box-shadow:0 14px 24px -12px rgba(0,0,0,.45)}
+.spot-img img{width:100%;border-radius:14px}
+.spot-badge{display:inline-block;margin:0 0 6px;padding:3px 18px;border-radius:99px;background:linear-gradient(180deg,#e8394a,#a3101f);color:#fff;font-weight:700;letter-spacing:.1em;font-size:.85rem}
+.spot-txt h2{margin:0 0 8px;font-family:"Shippori Mincho",serif;font-weight:800;font-size:clamp(1.5rem,3vw,2.2rem);color:#a3101f}
+.spot-txt p{margin:0 0 10px}
+.spot-txt ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 0 16px;padding:0}
+.spot-txt li{background:#fff;border:2px solid #e2b53a;border-radius:99px;padding:2px 14px;font-weight:700;font-size:.85rem;color:#7a5200}
+@media (max-width:760px){.ny-spot{grid-template-columns:1fr;padding:22px 18px;text-align:center}.spot-img{max-width:220px;margin:0 auto}.spot-txt ul{justify-content:center}}
