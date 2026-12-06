@@ -68,3 +68,5 @@ footer .links a{font-size:.82rem}
   .set-main img{width:104px;height:104px}
   .hub-card.big img{width:110px;height:110px}
 }
+/* プレミアム表示は画像の下に */
+.ribbon{position:static;display:block;margin:8px auto 0;width:max-content;max-width:100%;border-radius:99px;padding:1px 14px;text-align:center}
