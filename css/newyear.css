@@ -143,3 +143,11 @@
 .spot-txt ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 0 16px;padding:0}
 .spot-txt li{background:#fff;border:2px solid #e2b53a;border-radius:99px;padding:2px 14px;font-weight:700;font-size:.85rem;color:#7a5200}
 @media (max-width:760px){.ny-spot{grid-template-columns:1fr;padding:22px 18px;text-align:center}.spot-img{max-width:220px;margin:0 auto}.spot-txt ul{justify-content:center}}
+
+/* 読みもの導線 */
+.ny-read{padding-top:46px}
+.read-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.read-grid a{display:flex;flex-direction:column;gap:6px;padding:20px 22px;border-radius:16px;background:#fff;text-decoration:none;color:var(--brown);border:2px solid #f0cfa3;box-shadow:0 12px 24px -20px rgba(107,74,62,.7);transition:transform .2s}
+.read-grid a:hover{transform:translateY(-3px)}
+.read-grid b{font-size:1rem;line-height:1.5;color:#a8321f}
+.read-grid span{font-size:.85rem;line-height:1.7;color:var(--brown-soft)}

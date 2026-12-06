@@ -251,3 +251,5 @@ footer a{text-decoration:none}footer a:hover{color:var(--sakura-deep)}
 .goods-soon .thumb img{filter:saturate(.8)}
 .goods-soon .thumb::after{content:"準備中";position:absolute;left:12px;top:12px;background:rgba(107,74,62,.85);color:#fff;font-weight:700;font-size:.8rem;letter-spacing:.12em;padding:3px 14px;border-radius:99px}
 .soon{display:inline-block;font-size:.78rem;font-weight:700;letter-spacing:.1em;color:var(--brown-soft);background:#f6e9e4;padding:4px 14px;border-radius:99px}
+.ny-readlinks{display:flex;flex-wrap:wrap;gap:8px 16px;margin:14px auto 0;font-size:.88rem;color:var(--brown-soft)}
+.ny-readlinks a{color:var(--sakura-deep);font-weight:700;text-decoration:underline;text-underline-offset:3px}
