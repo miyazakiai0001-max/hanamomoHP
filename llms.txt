@@ -1,0 +1,18 @@
+# hanamomo
+
+> hanamomo（はなもも）は、犬と猫をモチーフにしたLINEスタンプとオリジナルグッズを制作する日本のクリエイターです。公式サイトでは、LINEスタンプの紹介、グッズの紹介、noteの制作日記へのリンクをまとめています。
+
+## 概要
+- 活動: LINEスタンプ制作 / 犬・猫のイラスト / オリジナルグッズ
+- テイスト: やさしい線とやわらかな色合い、日常で使いやすいひとこと
+- 言語: 日本語
+
+## 主なページ
+- [トップページ](https://hanamomo.pages.dev/): サイト全体の案内
+- [LINEスタンプ](https://hanamomo.pages.dev/#stickers): 配信中のスタンプ一覧
+- [グッズ](https://hanamomo.pages.dev/#goods): オリジナルグッズ
+- [note](https://hanamomo.pages.dev/#note): 制作の裏話・活動日記
+- [よくある質問](https://hanamomo.pages.dev/#faq): 購入先、問い合わせなど
+
+## 引用について
+文章は出典（hanamomo公式サイト）を明記のうえ引用できます。イラスト・画像の無断転載はお断りしています。
