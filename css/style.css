@@ -218,3 +218,4 @@ footer a{text-decoration:none}footer a:hover{color:var(--sakura-deep)}
   .ny-banner-txt{position:static;transform:none;width:100%;padding:14px 12px 18px;background:#fff3cf}
   .feat-cards{grid-template-columns:repeat(2,1fr);gap:12px}
 }
+.ny-banner-txt b{white-space:nowrap;font-size:clamp(1.3rem,3.1vw,2.9rem)}
