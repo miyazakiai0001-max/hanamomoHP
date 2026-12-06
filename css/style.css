@@ -219,3 +219,6 @@ footer a{text-decoration:none}footer a:hover{color:var(--sakura-deep)}
   .feat-cards{grid-template-columns:repeat(2,1fr);gap:12px}
 }
 .ny-banner-txt b{white-space:nowrap;font-size:clamp(1.3rem,3.1vw,2.9rem)}
+.all-search{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:#fff;border:3px solid var(--sakura);border-radius:26px;padding:20px 28px;margin:0 0 26px;box-shadow:0 14px 28px -20px rgba(107,74,62,.55)}
+.all-search b{display:block;font-family:"Yomogi",cursive;font-weight:400;font-size:1.5rem}
+.all-search span{font-size:.9rem;color:var(--brown-soft)}

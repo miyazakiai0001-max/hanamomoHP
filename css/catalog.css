@@ -1,0 +1,37 @@
+/* 全スタンプ検索・犬種別ページ */
+.finder{margin-top:30px;background:#fff;border-radius:26px;padding:22px 26px;box-shadow:0 14px 30px -20px rgba(107,74,62,.6);border:3px solid var(--sakura-pale)}
+.f-row{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #f1d3d6}
+.f-row:last-of-type{border-bottom:0}
+.f-label,.f-search label{flex:none;width:7.5em;font-weight:700;font-size:.9rem;color:var(--sakura-deep);padding-top:6px}
+.f-search input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:11px 18px;border-radius:99px;border:2.5px solid var(--sakura);background:#fffdfb;color:var(--brown)}
+.f-search input:focus{outline:3px solid var(--sakura-pale)}
+.f-group{display:flex;flex-wrap:wrap;gap:8px;flex:1}
+.f-btn,.f-chip{font:inherit;font-size:.86rem;font-weight:700;cursor:pointer;padding:6px 16px;border-radius:99px;border:2px solid var(--sakura);background:#fff;color:var(--brown);transition:background .15s,color .15s}
+.f-btn:hover,.f-chip:hover{background:var(--sakura-pale)}
+.f-btn.on,.f-chip.on{background:var(--sakura-deep);border-color:var(--sakura-deep);color:#fff}
+.f-chip em{font-style:normal;font-weight:500;font-size:.72rem;margin-left:6px;opacity:.75}
+.f-chip.g{border-color:#9dbd8c}.f-chip.g.on{background:#6fa05a;border-color:#6fa05a}
+#flags .f-chip{border-color:#e2b53a}#flags .f-chip.on{background:#c98f0a;border-color:#c98f0a}
+.f-chip[hidden]{display:none}
+.f-result{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:10px}
+#count{margin:0;font-weight:700}
+.f-reset{font:inherit;font-size:.82rem;cursor:pointer;border:0;background:none;text-decoration:underline;color:var(--brown-soft)}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;padding:28px 0 10px}
+.cat{background:#fff;border-radius:20px;padding:12px;box-shadow:0 10px 22px -16px rgba(107,74,62,.55);display:flex;flex-direction:column;gap:6px}
+.cat[hidden]{display:none}
+.cat>a:first-child{display:block}
+.cat img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:14px;background:#fdf5f1}
+.cat .tags{margin:0}
+.cat h3{margin:0;font-size:.86rem;line-height:1.5;flex:1}
+.cat .store-btn{text-align:center;font-size:.76rem;padding:5px 8px}
+.none{text-align:center;padding:30px;font-weight:700}
+.hub-breeds{padding-top:48px}
+.hub-breeds .bl{margin-bottom:18px}
+.hub-breeds h3{margin:0 0 8px;font-size:1rem;color:var(--sakura-deep)}
+.hub-breeds em,.more-links em{font-style:normal;font-size:.74rem;margin-left:6px;opacity:.7}
+@media (max-width:820px){
+  .finder{position:static;max-height:none;padding:16px}
+  .f-row{flex-direction:column;gap:4px}
+  .f-label,.f-search label{width:auto;padding-top:0}
+  .cats{grid-template-columns:repeat(2,1fr);gap:10px}
+}
