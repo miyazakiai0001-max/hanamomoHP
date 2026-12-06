@@ -68,6 +68,13 @@
 <section class="hero" id="top">
   <div class="hero-photo">
     <img src="images/hero.webp" onerror="this.onerror=null;this.src='images/placeholder/hero-bg.svg'" width="1600" height="900" alt="ふわふわの毛布の上で寄り添うトイプードルの子犬と子猫" fetchpriority="high">
+    <script>
+    /* 表示のたびに、犬種の違う「犬と子猫」の写真に切り替える（前回と同じものは避ける） */
+    (function(){var L=[["hero.webp","トイプードル"],["hero-chihuahua.webp","チワワ"],["hero-dachshund.webp","ダックスフンド"],["hero-golden.webp","ゴールデンレトリバー"],["hero-shiba.webp","柴犬"],["hero-corgi.webp","コーギー"],["hero-pomeranian.webp","ポメラニアン"],["hero-bichon.webp","ビションフリーゼ"]];
+    var i=Math.floor(Math.random()*L.length),k="hanamomo_hero";
+    try{var p=parseInt(localStorage.getItem(k),10);if(p===i)i=(i+1+Math.floor(Math.random()*(L.length-1)))%L.length;localStorage.setItem(k,i);}catch(e){}
+    var im=document.currentScript.previousElementSibling;if(im&&i>0){im.src="images/"+L[i][0];im.alt="ふわふわの毛布の上で寄り添う"+L[i][1]+"の子犬と子猫";}})();
+    </script>
   </div>
   <div class="wrap">
     <div class="hero-copy reveal">
