@@ -1,0 +1,278 @@
+// hanamomo ブログ：記事の表示（サーバー側で完成したHTMLを返す＝検索エンジンに読まれやすい）と、管理画面API。
+// 記事・画像は Cloudflare KV（バインド名 BLOG）に保存。パスワードはシークレット ADMIN_PASSWORD。
+import { HEADER, FOOTER, CSSV } from "./layout.js";
+import { ADMIN_HTML } from "./admin.js";
+
+const SITE = "https://hanamomo-pets.com";
+const PAGE = 12;
+const RESERVED = ["page", "tag", "img", "feed.xml", "latest.json"];
+const DEFAULT_IMG = SITE + "/images/hero.webp";
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const html = (b, status = 200, h = {}) => new Response(b, { status, headers: { "content-type": "text/html; charset=utf-8", ...h } });
+const json = (o, status = 200, h = {}) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...h } });
+
+// ---------- 日付（日本時間） ----------
+const jst = (iso) => new Date(new Date(iso).getTime() + 9 * 3600e3);
+const fmtDate = (iso) => { const d = jst(iso); return `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日`; };
+const ymd = (iso) => { const d = jst(iso); return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`; };
+
+// ---------- 本文（かんたん記法）→ HTML ----------
+function inline(t) {
+  let s = esc(t);
+  s = s.replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)/g, (m, a, u) => `<a href="${u}"${u.startsWith("/") ? "" : ' rel="noopener" target="_blank"'}>${a}</a>`);
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  return s;
+}
+export function render(md) {
+  const lines = String(md || "").replace(/\r/g, "").split("\n");
+  let out = "", para = [], list = null;
+  const flushP = () => { if (para.length) { out += "<p>" + para.map(inline).join("<br>") + "</p>"; para = []; } };
+  const flushL = () => { if (list) { out += `<${list.t}>` + list.items.map((i) => `<li>${inline(i)}</li>`).join("") + `</${list.t}>`; list = null; } };
+  for (const raw of lines) {
+    const l = raw.trim();
+    let m;
+    if (!l) { flushP(); flushL(); continue; }
+    if ((m = l.match(/^(#{2,3})\s+(.+)$/))) { flushP(); flushL(); out += `<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`; continue; }
+    if ((m = l.match(/^!\[([^\]]*)\]\((\/blog\/img\/[\w.-]+)\)$/))) { flushP(); flushL(); out += `<figure><img src="${m[2]}" alt="${esc(m[1])}" loading="lazy"></figure>`; continue; }
+    if ((m = l.match(/^[-・]\s+(.+)$/))) { flushP(); if (!list || list.t !== "ul") { flushL(); list = { t: "ul", items: [] }; } list.items.push(m[1]); continue; }
+    if ((m = l.match(/^\d+[.．]\s+(.+)$/))) { flushP(); if (!list || list.t !== "ol") { flushL(); list = { t: "ol", items: [] }; } list.items.push(m[1]); continue; }
+    flushL(); para.push(l);
+  }
+  flushP(); flushL();
+  return out;
+}
+const plain = (md) => String(md || "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/^#{2,3}\s+/gm, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*\*/g, "").replace(/^[-・]\s+/gm, "").replace(/\s+/g, " ").trim();
+const autoExcerpt = (md) => plain(md).slice(0, 110);
+const firstImg = (md) => (String(md || "").match(/!\[[^\]]*\]\((\/blog\/img\/[\w.-]+)\)/) || [])[1] || "";
+const abs = (u) => (u ? (u.startsWith("http") ? u : SITE + u) : DEFAULT_IMG);
+
+// ---------- 画面の共通部分 ----------
+function head({ title, desc, path, img, ld, robots = "index,follow,max-image-preview:large,max-snippet:-1", type = "article", extra = "" }) {
+  const t = `${title}｜hanamomo（はなもも）`;
+  const canon = SITE + path;
+  return `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t)}</title>
+<meta name="description" content="${esc(desc)}"><link rel="canonical" href="${canon}"><meta name="robots" content="${robots}">
+<meta name="theme-color" content="#fff8f3"><meta property="og:type" content="${type}"><meta property="og:site_name" content="hanamomo">
+<meta property="og:title" content="${esc(t)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}">
+<meta property="og:image" content="${esc(abs(img))}"><meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/images/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="hanamomoブログ" href="/blog/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Yomogi&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/css/style.css?v=${CSSV}"><link rel="stylesheet" href="/css/pages.css?v=${CSSV}"><link rel="stylesheet" href="/css/article.css?v=${CSSV}"><link rel="stylesheet" href="/css/blog.css?v=${CSSV}">
+${extra}<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script></head>`;
+}
+const crumbs = (items) => '<nav class="crumbs" aria-label="パンくずリスト">' + items.map(([n, u], i) => (i < items.length - 1 ? `<a href="${u}">${esc(n)}</a>` : `<span>${esc(n)}</span>`)).join(" › ") + "</nav>";
+const crumbLd = (items) => ({ "@type": "BreadcrumbList", itemListElement: items.map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: SITE + u })) });
+const page = (h, main) => h + HEADER.replace("__BC__", "feat theme-pink art-page blog-page") + `<main id="main">${main}</main>` + FOOTER;
+const tagUrl = (t) => `/blog/tag/${encodeURIComponent(t)}/`;
+const tagChips = (tags) => (tags && tags.length ? `<p class="b-tags">${tags.map((t) => `<a href="${tagUrl(t)}">#${esc(t)}</a>`).join("")}</p>` : "");
+
+function card(p) {
+  return `<article class="b-card"><a class="b-img" href="/blog/${p.slug}/"><img src="${esc(p.cover || DEFAULT_IMG.replace(SITE, ""))}" alt="${esc(p.title)}" loading="lazy" width="480" height="320"></a>
+<div class="b-body"><time datetime="${p.created}">${fmtDate(p.created)}</time><h2><a href="/blog/${p.slug}/">${esc(p.title)}</a></h2><p>${esc(p.excerpt)}</p>${tagChips(p.tags)}</div></article>`;
+}
+
+// ---------- データ（KV） ----------
+const getIndex = async (env) => (await env.BLOG.get("index", "json")) || [];
+const published = (idx) => idx.filter((p) => p.status === "published").sort((a, b) => (a.created < b.created ? 1 : -1));
+const summary = (p) => ({ id: p.id, slug: p.slug, title: p.title, excerpt: p.excerpt, tags: p.tags, cover: p.cover, status: p.status, created: p.created, updated: p.updated });
+
+// ---------- 公開ページ ----------
+function blogIndex(posts, { pageNo = 1, tag = "" } = {}) {
+  const total = Math.max(1, Math.ceil(posts.length / PAGE));
+  const slice = posts.slice((pageNo - 1) * PAGE, pageNo * PAGE);
+  const base = tag ? tagUrl(tag) : "/blog/";
+  const path = pageNo > 1 ? (tag ? `${base}page/${pageNo}/` : `/blog/page/${pageNo}/`) : base;
+  const h1 = tag ? `「${tag}」の記事` : "hanamomoブログ";
+  const lead = tag ? `タグ「${tag}」の記事一覧です。` : "犬と猫のLINEスタンプのこと、お正月・季節のスタンプの選び方、制作のひとことを、はなもも（hanamomo）が綴っています。";
+  const title = tag ? `${tag}の記事一覧` : "ブログ｜犬と猫のLINEスタンプ・お正月スタンプの読みもの";
+  const crumbItems = tag ? [["ホーム", "/"], ["ブログ", "/blog/"], [tag, path]] : [["ホーム", "/"], ["ブログ", "/blog/"]];
+  const ld = { "@context": "https://schema.org", "@graph": [
+    { "@type": ["CollectionPage", "Blog"], "@id": SITE + path, url: SITE + path, name: title, description: lead, inLanguage: "ja", isPartOf: { "@id": SITE + "/#website" }, publisher: { "@id": SITE + "/#creator" } },
+    crumbLd(crumbItems),
+    { "@type": "ItemList", itemListElement: slice.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/blog/${p.slug}/`, name: p.title })) }] };
+  const pager = total > 1 ? `<nav class="b-pager">${pageNo > 1 ? `<a href="${pageNo === 2 ? base : (tag ? base + "page/" + (pageNo - 1) + "/" : "/blog/page/" + (pageNo - 1) + "/")}">‹ 新しい記事</a>` : ""}<span>${pageNo} / ${total}</span>${pageNo < total ? `<a href="${tag ? base + "page/" + (pageNo + 1) + "/" : "/blog/page/" + (pageNo + 1) + "/"}">古い記事 ›</a>` : ""}</nav>` : "";
+  const main = `<section class="art-hero"><div class="wrap">${crumbs(crumbItems)}<p class="eyebrow">BLOG</p><h1>${esc(h1)}</h1><p class="lead">${esc(lead)}</p></div></section>
+<div class="wrap b-list">${slice.length ? slice.map(card).join("") : '<p class="b-empty">記事は、もうすぐ公開します。お正月スタンプ特集や全スタンプ検索も、あわせてどうぞ。</p>'}</div>${pager}
+<section class="wrap feat-more"><div class="more-links"><a href="/newyear/">お正月スタンプ特集</a><a href="/stickers/all/">全スタンプ検索</a><a href="/newyear/nengajo-jimai/">年賀状じまいをLINEで伝える文例</a></div></section>`;
+  return page(head({ title, desc: lead, path, img: slice[0]?.cover, ld, type: "website", robots: pageNo > 1 || tag ? "noindex,follow" : "index,follow,max-image-preview:large" }), main);
+}
+
+function postHtml(p, latest, preview = false) {
+  const path = `/blog/${p.slug || "preview"}/`;
+  const desc = p.excerpt || autoExcerpt(p.body);
+  const cover = p.cover || firstImg(p.body);
+  const crumbItems = [["ホーム", "/"], ["ブログ", "/blog/"], [p.title, path]];
+  const ld = { "@context": "https://schema.org", "@graph": [
+    { "@type": "BlogPosting", "@id": SITE + path, mainEntityOfPage: SITE + path, headline: p.title, description: desc, inLanguage: "ja",
+      datePublished: p.created, dateModified: p.updated || p.created, image: [abs(cover)], keywords: (p.tags || []).join(","),
+      author: { "@id": SITE + "/#creator" }, publisher: { "@id": SITE + "/#creator" }, isPartOf: { "@id": SITE + "/#website" } },
+    crumbLd(crumbItems)] };
+  const more = (latest || []).filter((x) => x.id !== p.id).slice(0, 3);
+  const main = `<section class="art-hero"><div class="wrap">${crumbs(crumbItems)}<p class="eyebrow">BLOG</p><h1>${esc(p.title)}</h1>
+<p class="art-meta">文：hanamomo（LINEスタンプクリエイター） ／ 公開 <time datetime="${p.created}">${fmtDate(p.created)}</time>${p.updated && ymd(p.updated) !== ymd(p.created) ? ` ／ 更新 ${fmtDate(p.updated)}` : ""}</p>${tagChips(p.tags)}</div></section>
+<article class="wrap art post-body">${cover && !p.body.includes(cover) ? `<figure><img src="${esc(cover)}" alt="${esc(p.title)}"></figure>` : ""}${render(p.body)}</article>
+<section class="wrap art post-cta"><div class="tip"><b>hanamomoのLINEスタンプ</b><p>犬と猫のスタンプを600セット以上つくっています。<a href="/stickers/all/">全スタンプ検索</a>や<a href="/newyear/">お正月スタンプ特集</a>もどうぞ。</p></div>
+<p><a class="line-big" href="https://store.line.me/stickershop/author/2098512/ja" target="_blank" rel="noopener"><span class="line-ico">LINE</span>LINE STOREで見る</a></p></section>
+${more.length ? `<section class="wrap"><h2 class="g-title">ほかの記事</h2><div class="b-list">${more.map(card).join("")}</div></section>` : ""}`;
+  return page(head({ title: p.title, desc, path, img: cover, ld, robots: preview ? "noindex,nofollow" : "index,follow,max-image-preview:large,max-snippet:-1" }), main);
+}
+
+async function sitemap(req, env) {
+  const r = await env.ASSETS.fetch(req);
+  let t = await r.text();
+  const posts = published(await getIndex(env));
+  const rows = `<url><loc>${SITE}/blog/</loc><lastmod>${(posts[0]?.updated || new Date().toISOString()).slice(0, 10)}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>\n` +
+    posts.map((p) => `<url><loc>${SITE}/blog/${p.slug}/</loc><lastmod>${(p.updated || p.created).slice(0, 10)}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>`).join("\n");
+  t = t.replace("</urlset>", rows + "\n</urlset>");
+  return new Response(t, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=600" } });
+}
+
+function feed(posts) {
+  const items = posts.slice(0, 20).map((p) => `<item><title>${esc(p.title)}</title><link>${SITE}/blog/${p.slug}/</link><guid>${SITE}/blog/${p.slug}/</guid><pubDate>${new Date(p.created).toUTCString()}</pubDate><description>${esc(p.excerpt)}</description></item>`).join("");
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>hanamomoブログ</title><link>${SITE}/blog/</link><description>犬と猫のLINEスタンプのことを綴るブログ</description><language>ja</language>${items}</channel></rss>`, { headers: { "content-type": "application/rss+xml; charset=utf-8", "cache-control": "public, max-age=600" } });
+}
+
+// ---------- 認証 ----------
+const enc = new TextEncoder();
+async function hmac(key, data) {
+  const k = await crypto.subtle.importKey("raw", enc.encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const s = new Uint8Array(await crypto.subtle.sign("HMAC", k, enc.encode(data)));
+  return [...s].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+const safeEq = (a, b) => { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; };
+async function makeSession(env) { const exp = Date.now() + 30 * 86400e3; return `${exp}.${await hmac(env.ADMIN_PASSWORD, "hm-admin:" + exp)}`; }
+async function isAuthed(req, env) {
+  if (!env.ADMIN_PASSWORD) return false;
+  const m = (req.headers.get("cookie") || "").match(/(?:^|;\s*)hm_admin=([^;]+)/);
+  if (!m) return false;
+  const [exp, sig] = m[1].split(".");
+  if (!exp || !sig || Number(exp) < Date.now()) return false;
+  return safeEq(sig, await hmac(env.ADMIN_PASSWORD, "hm-admin:" + exp));
+}
+const problem = (env) => (!env.BLOG ? "保存場所（KV）が接続されていません" : !env.ADMIN_PASSWORD ? "管理用のパスワード（ADMIN_PASSWORD）が登録されていません" : "");
+
+// ---------- 管理API ----------
+async function api(req, env, url) {
+  const p = url.pathname;
+  if (p === "/api/state") { const pr = problem(env); return json({ configured: !pr, problem: pr, authed: !pr && (await isAuthed(req, env)) }); }
+  if (problem(env)) return json({ error: problem(env) }, 503);
+  if (req.method !== "POST" && req.method !== "GET") return json({ error: "method" }, 405);
+  if (req.method === "POST" && req.headers.get("x-hm") !== "1") return json({ error: "forbidden" }, 403);
+
+  if (p === "/api/login") {
+    const ip = req.headers.get("cf-connecting-ip") || "x";
+    const rk = "rl:" + ip, n = Number((await env.BLOG.get(rk)) || 0);
+    if (n >= 8) return json({ error: "失敗が続いたため、15分ほど待ってからやり直してください" }, 429);
+    const body = await req.json().catch(() => ({}));
+    const ok = typeof body.password === "string" && safeEq(await hmac("pw", body.password), await hmac("pw", env.ADMIN_PASSWORD));
+    if (!ok) { await env.BLOG.put(rk, String(n + 1), { expirationTtl: 900 }); return json({ error: "パスワードが違います" }, 401); }
+    await env.BLOG.delete(rk);
+    return json({ ok: true }, 200, { "set-cookie": `hm_admin=${await makeSession(env)}; Path=/; Max-Age=${30 * 86400}; HttpOnly; Secure; SameSite=Strict` });
+  }
+  if (p === "/api/logout") return json({ ok: true }, 200, { "set-cookie": "hm_admin=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict" });
+  if (!(await isAuthed(req, env))) return json({ error: "ログインしてください" }, 401);
+
+  if (p === "/api/posts") { const idx = await getIndex(env); return json({ posts: idx.sort((a, b) => (a.updated < b.updated ? 1 : -1)) }); }
+  if (p === "/api/post" && req.method === "GET") { const post = await env.BLOG.get("post:" + url.searchParams.get("id"), "json"); return json({ post }); }
+  if (p === "/api/preview") { const d = await req.json(); const idx = published(await getIndex(env)); const now = new Date().toISOString(); return json({ html: postHtml({ id: "pv", slug: "preview", title: d.title || "（タイトル）", body: d.body || "", excerpt: d.excerpt, tags: d.tags || [], cover: d.cover, created: now, updated: now }, idx, true) }); }
+  if (p === "/api/post") return savePost(req, env);
+  if (p === "/api/delete") {
+    const { id } = await req.json();
+    const idx = (await getIndex(env)).filter((x) => x.id !== id);
+    await env.BLOG.put("index", JSON.stringify(idx)); await env.BLOG.delete("post:" + id);
+    return json({ ok: true });
+  }
+  if (p === "/api/upload") {
+    const type = req.headers.get("content-type") || "";
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(type)) return json({ error: "写真のファイル形式に対応していません" }, 400);
+    const buf = await req.arrayBuffer();
+    if (buf.byteLength > 6 * 1024 * 1024) return json({ error: "写真が大きすぎます" }, 413);
+    const id = [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    await env.BLOG.put("img:" + id, buf, { metadata: { type } });
+    return json({ url: "/blog/img/" + id });
+  }
+  return json({ error: "not found" }, 404);
+}
+
+async function savePost(req, env) {
+  const d = await req.json().catch(() => null);
+  if (!d || !String(d.title || "").trim()) return json({ error: "タイトルを入れてください" }, 400);
+  const idx = await getIndex(env);
+  const now = new Date().toISOString();
+  const old = d.id ? await env.BLOG.get("post:" + d.id, "json") : null;
+  const id = old ? old.id : [...crypto.getRandomValues(new Uint8Array(6))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  let slug = String(d.slug || "").toLowerCase().trim();
+  if (!slug) slug = old?.slug || `${ymd(now)}-${id.slice(0, 4)}`;
+  if (!/^[a-z0-9][a-z0-9-]{0,60}$/.test(slug) || RESERVED.includes(slug)) return json({ error: "ページのアドレスは、半角の英数字とハイフンだけで入れてください" }, 400);
+  if (idx.some((x) => x.slug === slug && x.id !== id)) return json({ error: "そのアドレスは、ほかの記事で使われています" }, 400);
+  const body = String(d.body || "");
+  const tags = (Array.isArray(d.tags) ? d.tags : []).map((t) => String(t).trim().slice(0, 30)).filter(Boolean).slice(0, 8);
+  const status = d.status === "published" ? "published" : "draft";
+  const post = {
+    id, slug, title: String(d.title).trim().slice(0, 100), body, tags, status,
+    excerpt: String(d.excerpt || "").trim().slice(0, 160) || autoExcerpt(body),
+    cover: /^\/blog\/img\/[\w.-]+$/.test(d.cover || "") ? d.cover : firstImg(body),
+    created: old?.created || now, updated: now,
+  };
+  await env.BLOG.put("post:" + id, JSON.stringify(post));
+  const next = idx.filter((x) => x.id !== id); next.push(summary(post));
+  await env.BLOG.put("index", JSON.stringify(next));
+  return json({ ok: true, id, slug, url: `/blog/${slug}/` });
+}
+
+// ---------- ルーティング ----------
+async function route(req, env) {
+  const url = new URL(req.url);
+  const p = url.pathname;
+
+  if (p === "/admin" || p === "/admin/") return html(ADMIN_HTML, 200, { "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" });
+  if (p.startsWith("/api/")) return api(req, env, url);
+  if (p === "/sitemap.xml") return env.BLOG ? sitemap(req, env) : env.ASSETS.fetch(req);
+  if (!p.startsWith("/blog")) return env.ASSETS.fetch(req);
+  if (!env.BLOG) return html("<p>ブログの保存場所が未設定です。</p>", 503);
+  if (p === "/blog") return Response.redirect(SITE + "/blog/", 301);
+
+  if (p.startsWith("/blog/img/")) {
+    const { value, metadata } = await env.BLOG.getWithMetadata("img:" + p.slice(10), "arrayBuffer");
+    if (!value) return html("not found", 404);
+    return new Response(value, { headers: { "content-type": metadata?.type || "image/jpeg", "cache-control": "public, max-age=31536000, immutable" } });
+  }
+  const idx = published(await getIndex(env));
+  if (p === "/blog/feed.xml") return feed(idx);
+  if (p === "/blog/latest.json") return json(idx.slice(0, 3).map((x) => ({ title: x.title, url: `/blog/${x.slug}/`, excerpt: x.excerpt, cover: x.cover, date: fmtDate(x.created) })), 200, { "cache-control": "public, max-age=120" });
+
+  const CC = { "cache-control": "public, max-age=60" };
+  let m;
+  if (p === "/blog/") return html(blogIndex(idx), 200, CC);
+  if ((m = p.match(/^\/blog\/page\/(\d+)\/?$/))) { const n = Number(m[1]); return n < 2 ? Response.redirect(SITE + "/blog/", 301) : html(blogIndex(idx, { pageNo: n }), 200, CC); }
+  if ((m = p.match(/^\/blog\/tag\/([^/]+)\/(?:page\/(\d+)\/)?$/))) {
+    const tag = decodeURIComponent(m[1]);
+    const list = idx.filter((x) => (x.tags || []).includes(tag));
+    if (!list.length) return html(notFound(), 404);
+    return html(blogIndex(list, { pageNo: Number(m[2] || 1), tag }), 200, CC);
+  }
+  if ((m = p.match(/^\/blog\/([a-z0-9-]+)\/?$/))) {
+    if (!p.endsWith("/")) return Response.redirect(SITE + p + "/", 301);
+    const meta = idx.find((x) => x.slug === m[1]);
+    const post = meta ? await env.BLOG.get("post:" + meta.id, "json") : null;
+    if (!post) return html(notFound(), 404);
+    return html(postHtml(post, idx), 200, CC);
+  }
+  return html(notFound(), 404);
+}
+
+function notFound() {
+  const h = head({ title: "ページが見つかりません", desc: "お探しのページは見つかりませんでした。", path: "/blog/", img: "", ld: { "@context": "https://schema.org", "@type": "WebPage", name: "ページが見つかりません" }, robots: "noindex,follow" });
+  return page(h, '<section class="art-hero"><div class="wrap"><h1>ページが見つかりません</h1><p class="lead">お探しの記事は、移動したか、公開前かもしれません。</p><p><a class="btn" href="/blog/">ブログへ戻る</a></p></div></section>');
+}
+
+export default {
+  async fetch(req, env) {
+    try { return await route(req, env); }
+    catch (e) { return html("<p>エラーが起きました。少し待ってからもう一度お試しください。</p>", 500); }
+  },
+};
