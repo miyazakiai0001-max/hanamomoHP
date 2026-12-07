@@ -33,15 +33,40 @@ function stickerCard(id) {
   const img = k ? k.img : `/images/all/${id}.webp`;
   return `<a class="stk" href="${u}" target="_blank" rel="noopener"><img src="${img}" alt="${esc(title)}（LINEスタンプ）" width="240" height="240" loading="lazy"><b>${esc(title)}</b>${k && k.d ? `<span>${esc(k.d)}</span>` : ""}<em>LINE STOREで見る ›</em></a>`;
 }
+// 図表ブロック： {{chart:題|単位|出典}} 〜 {{/chart}}（行は 項目=数値、先頭*で強調）、{{steps}} 〜 {{/steps}}（行は 見出し|説明）
+function chartHtml(head, rows) {
+  const [title = "", unit = "", src = ""] = head.split("|");
+  const data = rows.map((r) => { const i = r.lastIndexOf("="); const hi = r.startsWith("*"); return { label: r.slice(hi ? 1 : 0, i), v: Number(r.slice(i + 1)), hi }; }).filter((d) => d.label && Number.isFinite(d.v));
+  const max = unit === "%" ? 100 : Math.max(...data.map((d) => d.v), 1);
+  return `<figure class="chart"><figcaption>${esc(title)}</figcaption><ul>${data.map((d) => `<li${d.hi ? ' class="hi"' : ""}><span class="c-l">${esc(d.label)}</span><span class="c-t"><i style="width:${Math.max(1, (d.v / max) * 100).toFixed(1)}%"></i></span><span class="c-v">${d.v}${esc(unit)}</span></li>`).join("")}</ul>${src ? `<p class="c-src">出典：${inline(src.replace(/｜/g, "|"))}</p>` : ""}</figure>`;
+}
+const stepsHtml = (rows) => `<ol class="steps">${rows.map((r) => { const [h, ...t] = r.split("|"); return `<li><b>${inline(h)}</b><span>${inline(t.join("|"))}</span></li>`; }).join("")}</ol>`;
+function tableHtml(rows) {
+  const cells = (r) => r.replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+  const [h, ...rest] = rows.filter((r) => !/^\|[\s\-:|]+\|$/.test(r));
+  return `<div class="tbl"><table><thead><tr>${cells(h).map((c) => `<th scope="col">${inline(c)}</th>`).join("")}</tr></thead><tbody>${rest.map((r) => `<tr>${cells(r).map((c, i) => (i ? `<td>${inline(c)}</td>` : `<th scope="row">${inline(c)}</th>`)).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
 export function render(md) {
   const lines = String(md || "").replace(/\r/g, "").split("\n");
   let out = "", para = [], list = null, grid = [], hn = 0;
+  let table = [], quote = [], block = null;
+  const flushT = () => { if (table.length) { out += tableHtml(table); table = []; } };
+  const flushQ = () => { if (quote.length) { const [t, ...b] = quote; out += `<aside class="hee"><b>${inline(t)}</b>${b.length ? `<p>${b.map(inline).join("<br>")}</p>` : ""}</aside>`; quote = []; } };
   const flushG = () => { if (grid.length) { out += `<div class="stk-grid">${grid.join("")}</div>`; grid = []; } };
   const flushP = () => { if (para.length) { out += "<p>" + para.map(inline).join("<br>") + "</p>"; para = []; } };
   const flushL = () => { if (list) { out += `<${list.t}>` + list.items.map((i) => `<li>${inline(i)}</li>`).join("") + `</${list.t}>`; list = null; } };
   for (const raw of lines) {
     const l = raw.trim();
     let m;
+    if (block) {
+      if (l === `{{/${block.type}}}`) { out += block.type === "chart" ? chartHtml(block.head, block.rows) : stepsHtml(block.rows); block = null; } else if (l) block.rows.push(l);
+      continue;
+    }
+    if ((m = l.match(/^\{\{(chart|steps)(?::(.*))?\}\}$/))) { flushP(); flushL(); flushG(); flushT(); flushQ(); block = { type: m[1], head: m[2] || "", rows: [] }; continue; }
+    if (l.startsWith("|") && l.endsWith("|")) { flushP(); flushL(); flushG(); flushQ(); table.push(l); continue; }
+    flushT();
+    if (l.startsWith("> ")) { flushP(); flushL(); flushG(); quote.push(l.slice(2)); continue; }
+    flushQ();
     if ((m = l.match(/^\{\{sticker:(\d+)\}\}$/))) { flushP(); flushL(); grid.push(stickerCard(m[1])); continue; }
     if (!l) { flushP(); flushL(); continue; }
     flushG();
@@ -51,10 +76,10 @@ export function render(md) {
     if ((m = l.match(/^\d+[.．]\s+(.+)$/))) { flushP(); if (!list || list.t !== "ol") { flushL(); list = { t: "ol", items: [] }; } list.items.push(m[1]); continue; }
     flushL(); para.push(l);
   }
-  flushP(); flushL(); flushG();
+  flushP(); flushL(); flushG(); flushT(); flushQ();
   return out;
 }
-const plain = (md) => String(md || "").replace(/\{\{sticker:\d+\}\}/g, "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/^#{2,3}\s+/gm, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*\*/g, "").replace(/^[-・]\s+/gm, "").replace(/\s+/g, " ").trim();
+const plain = (md) => String(md || "").replace(/\{\{(chart|steps)[\s\S]*?\{\{\/\}\}/g, "").replace(/^\|.*\|$/gm, "").replace(/^> /gm, "").replace(/\{\{sticker:\d+\}\}/g, "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/^#{2,3}\s+/gm, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*\*/g, "").replace(/^[-・]\s+/gm, "").replace(/\s+/g, " ").trim();
 const autoExcerpt = (md) => plain(md).slice(0, 110);
 const firstImg = (md) => (String(md || "").match(/!\[[^\]]*\]\((\/blog\/img\/[\w.-]+)\)/) || [])[1] || "";
 const abs = (u) => (u ? (u.startsWith("http") ? u : SITE + u) : DEFAULT_IMG);
