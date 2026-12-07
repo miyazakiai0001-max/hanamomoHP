@@ -2,9 +2,11 @@
 // 記事・画像は Cloudflare KV（バインド名 BLOG）に保存。パスワードはシークレット ADMIN_PASSWORD。
 import { HEADER, FOOTER, CSSV } from "./layout.js";
 import { ADMIN_HTML } from "./admin.js";
+import { SEED, STICKERS } from "./seed.js";
 
 const SITE = "https://hanamomo-pets.com";
 const PAGE = 12;
+const SESSION_DAYS = 365;
 const RESERVED = ["page", "tag", "img", "feed.xml", "latest.json"];
 const DEFAULT_IMG = SITE + "/images/hero.webp";
 
@@ -24,25 +26,35 @@ function inline(t) {
   s = s.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
   return s;
 }
+function stickerCard(id) {
+  const k = STICKERS[id];
+  const u = `https://store.line.me/stickershop/product/${id}/ja`;
+  const title = k ? k.t : "LINEスタンプ";
+  const img = k ? k.img : `/images/all/${id}.webp`;
+  return `<a class="stk" href="${u}" target="_blank" rel="noopener"><img src="${img}" alt="${esc(title)}（LINEスタンプ）" width="240" height="240" loading="lazy"><b>${esc(title)}</b>${k && k.d ? `<span>${esc(k.d)}</span>` : ""}<em>LINE STOREで見る ›</em></a>`;
+}
 export function render(md) {
   const lines = String(md || "").replace(/\r/g, "").split("\n");
-  let out = "", para = [], list = null;
+  let out = "", para = [], list = null, grid = [], hn = 0;
+  const flushG = () => { if (grid.length) { out += `<div class="stk-grid">${grid.join("")}</div>`; grid = []; } };
   const flushP = () => { if (para.length) { out += "<p>" + para.map(inline).join("<br>") + "</p>"; para = []; } };
   const flushL = () => { if (list) { out += `<${list.t}>` + list.items.map((i) => `<li>${inline(i)}</li>`).join("") + `</${list.t}>`; list = null; } };
   for (const raw of lines) {
     const l = raw.trim();
     let m;
+    if ((m = l.match(/^\{\{sticker:(\d+)\}\}$/))) { flushP(); flushL(); grid.push(stickerCard(m[1])); continue; }
     if (!l) { flushP(); flushL(); continue; }
-    if ((m = l.match(/^(#{2,3})\s+(.+)$/))) { flushP(); flushL(); out += `<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`; continue; }
-    if ((m = l.match(/^!\[([^\]]*)\]\((\/blog\/img\/[\w.-]+)\)$/))) { flushP(); flushL(); out += `<figure><img src="${m[2]}" alt="${esc(m[1])}" loading="lazy"></figure>`; continue; }
+    flushG();
+    if ((m = l.match(/^(#{2,3})\s+(.+)$/))) { flushP(); flushL(); out += `<h${m[1].length}${m[1].length === 2 ? ` id="h${++hn}"` : ""}>${inline(m[2])}</h${m[1].length}>`; continue; }
+    if ((m = l.match(/^!\[([^\]]*)\]\(((?:\/blog\/img\/|\/images\/)[\w.\/-]+)\)$/))) { flushP(); flushL(); out += `<figure><img src="${m[2]}" alt="${esc(m[1])}" loading="lazy"></figure>`; continue; }
     if ((m = l.match(/^[-・]\s+(.+)$/))) { flushP(); if (!list || list.t !== "ul") { flushL(); list = { t: "ul", items: [] }; } list.items.push(m[1]); continue; }
     if ((m = l.match(/^\d+[.．]\s+(.+)$/))) { flushP(); if (!list || list.t !== "ol") { flushL(); list = { t: "ol", items: [] }; } list.items.push(m[1]); continue; }
     flushL(); para.push(l);
   }
-  flushP(); flushL();
+  flushP(); flushL(); flushG();
   return out;
 }
-const plain = (md) => String(md || "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/^#{2,3}\s+/gm, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*\*/g, "").replace(/^[-・]\s+/gm, "").replace(/\s+/g, " ").trim();
+const plain = (md) => String(md || "").replace(/\{\{sticker:\d+\}\}/g, "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/^#{2,3}\s+/gm, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*\*/g, "").replace(/^[-・]\s+/gm, "").replace(/\s+/g, " ").trim();
 const autoExcerpt = (md) => plain(md).slice(0, 110);
 const firstImg = (md) => (String(md || "").match(/!\[[^\]]*\]\((\/blog\/img\/[\w.-]+)\)/) || [])[1] || "";
 const abs = (u) => (u ? (u.startsWith("http") ? u : SITE + u) : DEFAULT_IMG);
@@ -78,6 +90,8 @@ function card(p) {
 // ---------- データ（KV） ----------
 const getIndex = async (env) => (await env.BLOG.get("index", "json")) || [];
 const published = (idx) => idx.filter((p) => p.status === "published").sort((a, b) => (a.created < b.created ? 1 : -1));
+const seedList = () => SEED.map((p) => ({ ...summary(p), fixed: true }));
+const allPublished = async (env) => published([...(await getIndex(env)), ...seedList()]);
 const summary = (p) => ({ id: p.id, slug: p.slug, title: p.title, excerpt: p.excerpt, tags: p.tags, cover: p.cover, status: p.status, created: p.created, updated: p.updated });
 
 // ---------- 公開ページ ----------
@@ -111,10 +125,16 @@ function postHtml(p, latest, preview = false) {
       datePublished: p.created, dateModified: p.updated || p.created, image: [abs(cover)], keywords: (p.tags || []).join(","),
       author: { "@id": SITE + "/#creator" }, publisher: { "@id": SITE + "/#creator" }, isPartOf: { "@id": SITE + "/#website" } },
     crumbLd(crumbItems)] };
+  const heads = [...String(p.body).matchAll(/^##\s+(.+)$/gm)].map((x) => x[1]);
+  const toc = heads.length >= 3 ? `<nav class="art-toc" aria-label="目次"><b>目次</b><ol>${heads.map((h, i) => `<li><a href="#h${i + 1}">${esc(h)}</a></li>`).join("")}</ol></nav>` : "";
+  const faq = p.faq || [];
+  if (faq.length) ld["@graph"].push({ "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
+  const faqHtml = faq.length ? `<section class="wrap art"><h2>よくある質問</h2><div class="faq">${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><div class="ans">${esc(a)}</div></details>`).join("")}</div></section>` : "";
   const more = (latest || []).filter((x) => x.id !== p.id).slice(0, 3);
   const main = `<section class="art-hero"><div class="wrap">${crumbs(crumbItems)}<p class="eyebrow">BLOG</p><h1>${esc(p.title)}</h1>
 <p class="art-meta">文：hanamomo（LINEスタンプクリエイター） ／ 公開 <time datetime="${p.created}">${fmtDate(p.created)}</time>${p.updated && ymd(p.updated) !== ymd(p.created) ? ` ／ 更新 ${fmtDate(p.updated)}` : ""}</p>${tagChips(p.tags)}</div></section>
-<article class="wrap art post-body">${cover && !p.body.includes(cover) ? `<figure><img src="${esc(cover)}" alt="${esc(p.title)}"></figure>` : ""}${render(p.body)}</article>
+<article class="wrap art post-body">${cover && !p.body.includes(cover) ? `<figure><img src="${esc(cover)}" alt="${esc(p.title)}"></figure>` : ""}${toc}${render(p.body)}</article>
+${faqHtml}
 <section class="wrap art post-cta"><div class="tip"><b>hanamomoのLINEスタンプ</b><p>犬と猫のスタンプを600セット以上つくっています。<a href="/stickers/all/">全スタンプ検索</a>や<a href="/newyear/">お正月スタンプ特集</a>もどうぞ。</p></div>
 <p><a class="line-big" href="https://store.line.me/stickershop/author/2098512/ja" target="_blank" rel="noopener"><span class="line-ico">LINE</span>LINE STOREで見る</a></p></section>
 ${more.length ? `<section class="wrap"><h2 class="g-title">ほかの記事</h2><div class="b-list">${more.map(card).join("")}</div></section>` : ""}`;
@@ -124,7 +144,7 @@ ${more.length ? `<section class="wrap"><h2 class="g-title">ほかの記事</h2><
 async function sitemap(req, env) {
   const r = await env.ASSETS.fetch(req);
   let t = await r.text();
-  const posts = published(await getIndex(env));
+  const posts = await allPublished(env);
   const rows = `<url><loc>${SITE}/blog/</loc><lastmod>${(posts[0]?.updated || new Date().toISOString()).slice(0, 10)}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>\n` +
     posts.map((p) => `<url><loc>${SITE}/blog/${p.slug}/</loc><lastmod>${(p.updated || p.created).slice(0, 10)}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>`).join("\n");
   t = t.replace("</urlset>", rows + "\n</urlset>");
@@ -144,7 +164,7 @@ async function hmac(key, data) {
   return [...s].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 const safeEq = (a, b) => { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; };
-async function makeSession(env) { const exp = Date.now() + 30 * 86400e3; return `${exp}.${await hmac(env.ADMIN_PASSWORD, "hm-admin:" + exp)}`; }
+async function makeSession(env) { const exp = Date.now() + SESSION_DAYS * 86400e3; return `${exp}.${await hmac(env.ADMIN_PASSWORD, "hm-admin:" + exp)}`; }
 async function isAuthed(req, env) {
   if (!env.ADMIN_PASSWORD) return false;
   const m = (req.headers.get("cookie") || "").match(/(?:^|;\s*)hm_admin=([^;]+)/);
@@ -171,14 +191,14 @@ async function api(req, env, url) {
     const ok = typeof body.password === "string" && safeEq(await hmac("pw", body.password), await hmac("pw", env.ADMIN_PASSWORD));
     if (!ok) { await env.BLOG.put(rk, String(n + 1), { expirationTtl: 900 }); return json({ error: "パスワードが違います" }, 401); }
     await env.BLOG.delete(rk);
-    return json({ ok: true }, 200, { "set-cookie": `hm_admin=${await makeSession(env)}; Path=/; Max-Age=${30 * 86400}; HttpOnly; Secure; SameSite=Strict` });
+    return json({ ok: true }, 200, { "set-cookie": `hm_admin=${await makeSession(env)}; Path=/; Max-Age=${SESSION_DAYS * 86400}; HttpOnly; Secure; SameSite=Strict` });
   }
   if (p === "/api/logout") return json({ ok: true }, 200, { "set-cookie": "hm_admin=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict" });
   if (!(await isAuthed(req, env))) return json({ error: "ログインしてください" }, 401);
 
-  if (p === "/api/posts") { const idx = await getIndex(env); return json({ posts: idx.sort((a, b) => (a.updated < b.updated ? 1 : -1)) }); }
+  if (p === "/api/posts") { const idx = await getIndex(env); return json({ posts: [...idx, ...seedList()].sort((a, b) => (a.updated < b.updated ? 1 : -1)) }); }
   if (p === "/api/post" && req.method === "GET") { const post = await env.BLOG.get("post:" + url.searchParams.get("id"), "json"); return json({ post }); }
-  if (p === "/api/preview") { const d = await req.json(); const idx = published(await getIndex(env)); const now = new Date().toISOString(); return json({ html: postHtml({ id: "pv", slug: "preview", title: d.title || "（タイトル）", body: d.body || "", excerpt: d.excerpt, tags: d.tags || [], cover: d.cover, created: now, updated: now }, idx, true) }); }
+  if (p === "/api/preview") { const d = await req.json(); const idx = await allPublished(env); const now = new Date().toISOString(); return json({ html: postHtml({ id: "pv", slug: "preview", title: d.title || "（タイトル）", body: d.body || "", excerpt: d.excerpt, tags: d.tags || [], cover: d.cover, created: now, updated: now }, idx, true) }); }
   if (p === "/api/post") return savePost(req, env);
   if (p === "/api/delete") {
     const { id } = await req.json();
@@ -208,7 +228,7 @@ async function savePost(req, env) {
   let slug = String(d.slug || "").toLowerCase().trim();
   if (!slug) slug = old?.slug || `${ymd(now)}-${id.slice(0, 4)}`;
   if (!/^[a-z0-9][a-z0-9-]{0,60}$/.test(slug) || RESERVED.includes(slug)) return json({ error: "ページのアドレスは、半角の英数字とハイフンだけで入れてください" }, 400);
-  if (idx.some((x) => x.slug === slug && x.id !== id)) return json({ error: "そのアドレスは、ほかの記事で使われています" }, 400);
+  if ([...idx, ...SEED].some((x) => x.slug === slug && x.id !== id)) return json({ error: "そのアドレスは、ほかの記事で使われています" }, 400);
   const body = String(d.body || "");
   const tags = (Array.isArray(d.tags) ? d.tags : []).map((t) => String(t).trim().slice(0, 30)).filter(Boolean).slice(0, 8);
   const status = d.status === "published" ? "published" : "draft";
@@ -241,7 +261,7 @@ async function route(req, env) {
     if (!value) return html("not found", 404);
     return new Response(value, { headers: { "content-type": metadata?.type || "image/jpeg", "cache-control": "public, max-age=31536000, immutable" } });
   }
-  const idx = published(await getIndex(env));
+  const idx = await allPublished(env);
   if (p === "/blog/feed.xml") return feed(idx);
   if (p === "/blog/latest.json") return json(idx.slice(0, 3).map((x) => ({ title: x.title, url: `/blog/${x.slug}/`, excerpt: x.excerpt, cover: x.cover, date: fmtDate(x.created) })), 200, { "cache-control": "public, max-age=120" });
 
@@ -258,7 +278,7 @@ async function route(req, env) {
   if ((m = p.match(/^\/blog\/([a-z0-9-]+)\/?$/))) {
     if (!p.endsWith("/")) return Response.redirect(SITE + p + "/", 301);
     const meta = idx.find((x) => x.slug === m[1]);
-    const post = meta ? await env.BLOG.get("post:" + meta.id, "json") : null;
+    const post = meta ? (meta.fixed ? SEED.find((x) => x.id === meta.id) : await env.BLOG.get("post:" + meta.id, "json")) : null;
     if (!post) return html(notFound(), 404);
     return html(postHtml(post, idx), 200, CC);
   }

@@ -68,9 +68,9 @@ function start(){
   }).catch(function(){app.innerHTML='<p class="msg err">読み込めませんでした。電波の良いところで再読み込みしてください。</p>'});
 }
 function login(){
-  app.innerHTML='<div class="card"><h1>ログイン</h1><label>パスワード</label><input type="password" id="pw" autocomplete="current-password"><p id="m"></p><p><button class="btn" id="go">ログイン</button></p></div>';
+  app.innerHTML='<form class="card" id="lf" method="post" action="/api/login"><h1>ログイン</h1><label>ユーザー名（そのままで大丈夫です）</label><input type="text" name="username" autocomplete="username" value="hanamomo" readonly><label>パスワード</label><input type="password" id="pw" name="password" autocomplete="current-password"><p class="hint">一度ログインすると、この端末では1年間ログインしたままになります。ブラウザの「パスワードを保存」も使えます。</p><p id="m"></p><p><button class="btn" id="go" type="submit">ログイン</button></p></form>';
   var go=function(){api("/api/login",{password:$("#pw").value}).then(function(r){if(r.ok)start();else $("#m").innerHTML='<span class="msg err">'+esc(r.error||"ログインできませんでした")+'</span>'})};
-  $("#go").onclick=go;$("#pw").onkeydown=function(e){if(e.key==="Enter")go()};
+  $("#lf").onsubmit=function(e){e.preventDefault();go()};
 }
 function list(msg){
   api("/api/posts").then(function(r){
@@ -78,7 +78,7 @@ function list(msg){
     var ps=r.posts||[];
     if(!ps.length)h+='<div class="card"><p>まだ記事がありません。「＋ 新しい記事」から書いてみましょう。</p></div>';
     ps.forEach(function(p){
-      h+='<div class="card item"><div><h3>'+esc(p.title)+'</h3><small><span class="pill'+(p.status==="published"?"":" d")+'">'+(p.status==="published"?"公開中":"下書き")+'</span>'+fmt(p.updated)+'</small></div><div class="row">'+(p.status==="published"?'<a class="btn sm sub" target="_blank" href="/blog/'+esc(p.slug)+'/">見る</a>':"")+'<button class="btn sm" data-e="'+esc(p.id)+'">編集</button></div></div>';
+      h+='<div class="card item"><div><h3>'+esc(p.title)+'</h3><small><span class="pill'+(p.status==="published"?"":" d")+'">'+(p.status==="published"?"公開中":"下書き")+'</span>'+fmt(p.updated)+'</small></div><div class="row">'+(p.status==="published"?'<a class="btn sm sub" target="_blank" href="/blog/'+esc(p.slug)+'/">見る</a>':"")+(p.fixed?'<span class="pill d">Claude作成</span>':'<button class="btn sm" data-e="'+esc(p.id)+'">編集</button>')+'</div></div>';
     });
     app.innerHTML=h;
     $("#nw").onclick=function(){edit(null)};
