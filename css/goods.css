@@ -1,0 +1,60 @@
+/* グッズ紹介 */
+.gd-hero-imgs{display:flex;gap:10px;justify-content:center}
+.gd-hero-imgs a{flex:1;max-width:180px;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 14px 28px -20px rgba(107,74,62,.8)}
+.gd-hero-imgs img{width:100%;height:auto;display:block}
+.gd-hero-btn{margin:20px 0 0}
+.gd-guide{margin-top:34px}
+.gd-table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;font-size:.9rem}
+.gd-table th,.gd-table td{padding:11px 14px;border-bottom:1px solid #f3e2dc;text-align:left;line-height:1.7;vertical-align:top}
+.gd-table thead th{background:var(--sakura-deep);color:#fff}
+.gd-table tbody th{background:#fff6f3;white-space:nowrap}
+.gd-price{white-space:nowrap;font-weight:700}
+.gd-budget{list-style:none;margin:18px 0 8px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.gd-budget li{background:#fffbea;border:2px solid #f6c453;border-radius:16px;padding:12px 16px;font-size:.88rem}
+.gd-budget b{display:block;margin-bottom:2px}
+.gd-filter{margin-top:34px}
+.gd-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.gd-chips button{font:inherit;font-size:.84rem;color:inherit;background:#fff;border:2px solid var(--sakura-pale);border-radius:99px;padding:6px 15px;cursor:pointer}
+.gd-chips button.on{background:var(--sakura-deep);border-color:var(--sakura-deep);color:#fff;font-weight:700}
+#gdCount{font-weight:700;margin:0}
+.gd-sec{margin-top:40px}
+.gd-lead{margin:0 0 20px;font-size:.92rem}
+.gd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start}
+.gd{background:#fff;border-radius:24px;padding:12px 14px 16px;box-shadow:0 12px 26px -18px rgba(107,74,62,.6);scroll-margin-top:90px}
+.gd[hidden]{display:none}
+.gd-img{display:block;border-radius:16px;overflow:hidden;background:#f7f4f2}
+.gd-img img{width:100%;height:auto;display:block;transition:transform .3s}
+.gd-img:hover img{transform:scale(1.06)}
+.gd-breed{display:inline-block;margin:12px 0 2px;font-size:.72rem;font-weight:700;padding:1px 12px;border-radius:99px;background:var(--sakura-pale);color:#c2475e}
+.gd h3{margin:4px 0 0;font-size:1.05rem}
+.gd-name{margin:0 0 8px;font-size:.76rem;color:var(--brown-soft);letter-spacing:.04em}
+.gd-copy{margin:0 0 12px;font-size:.86rem;line-height:1.85}
+.gd-items{list-style:none;margin:0 0 12px;padding:0}
+.gd-items a{display:flex;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:1px dashed #efd9d2;text-decoration:none;font-size:.82rem}
+.gd-items a:hover{color:var(--sakura-deep)}
+.gd-items span{white-space:nowrap;font-weight:700}
+.gd-more{margin:0 0 12px}
+.gd-more summary{cursor:pointer;font-size:.84rem;font-weight:700;color:#c2475e;padding:6px 0}
+.gd-buy{display:inline-flex;justify-content:center;align-items:baseline;gap:10px;background:var(--sakura-deep);color:#fff;text-decoration:none;font-weight:700;border-radius:99px;padding:11px 28px}
+.gd-buy:hover{filter:brightness(1.05)}
+.gd .gd-buy{display:flex}
+.gd-buy small{font-size:.76rem;font-weight:500}
+.gd-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;counter-reset:s}
+.gd-steps li{counter-increment:s;background:#fff;border-radius:18px;padding:14px 16px;font-size:.84rem}
+.gd-steps li::before{content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sakura-deep);color:#fff;font-weight:700}
+.gd-steps b{display:block;margin:6px 0 2px;font-size:.92rem}
+.gd-related{margin-top:40px}
+.gd-minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-bottom:20px}
+.gd-mini{display:flex;flex-direction:column;background:#fff;border-radius:20px;padding:10px 10px 14px;text-decoration:none;box-shadow:0 12px 26px -18px rgba(107,74,62,.6)}
+.gd-mini img{width:100%;height:auto;border-radius:14px}
+.gd-mini .gd-breed{align-self:flex-start;margin-top:8px}
+.gd-mini b{font-size:.9rem;line-height:1.5}
+.gd-mini small{font-weight:700}
+@media (max-width:900px){.gd-grid{grid-template-columns:1fr 1fr}.gd-steps{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){
+  .gd-grid{grid-template-columns:1fr}
+  .gd-budget{grid-template-columns:1fr}
+  .gd-table{font-size:.8rem}
+  .gd-table th,.gd-table td{padding:9px 8px}
+  .gd-minis{grid-template-columns:1fr 1fr}
+}
