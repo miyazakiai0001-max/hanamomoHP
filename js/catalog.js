@@ -4,7 +4,7 @@
   if (!cats) return;
   var cards = [].slice.call(cats.querySelectorAll('.cat'));
   var PAGE = 48;
-  var state = { kind: 'all', breed: '', genre: '', anim: false, prem: false, q: '', sort: 'new', limit: PAGE };
+  var state = { kind: 'all', breed: '', genre: '', anim: false, prem: false, soon: false, q: '', sort: 'new', limit: PAGE };
   var $ = function (id) { return document.getElementById(id); };
 
   function norm(s) { return (s || '').toLowerCase().replace(/[ぁ-ゖ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 96); }); }
@@ -17,7 +17,7 @@
       return (state.kind === 'all' || c.dataset.kind === state.kind) &&
         (!state.breed || c.dataset.breed === state.breed) &&
         (!state.genre || (' ' + c.dataset.genres + ' ').indexOf(' ' + state.genre + ' ') > -1) &&
-        (!state.anim || c.dataset.anim === '1') && (!state.prem || c.dataset.prem === '1') &&
+        (!state.anim || c.dataset.anim === '1') && (!state.prem || c.dataset.prem === '1') && (!state.soon || c.dataset.soon === '1') &&
         words.every(function (w) { return c._t.indexOf(w) > -1; });
     });
     ok.sort(function (a, b) { return state.sort === 'new' ? a._i - b._i : b._i - a._i; });
@@ -63,7 +63,7 @@
     this.textContent = o ? '閉じる ▴' : 'ほかの種類も見る ▾';
   });
   $('reset').addEventListener('click', function () {
-    state = { kind: 'all', breed: '', genre: '', anim: false, prem: false, q: '', sort: 'new', limit: PAGE };
+    state = { kind: 'all', breed: '', genre: '', anim: false, prem: false, soon: false, q: '', sort: 'new', limit: PAGE };
     $('q').value = ''; $('sort').value = 'new';
     [].forEach.call(document.querySelectorAll('#flags input'), function (i) { i.checked = false; });
     apply(true);
