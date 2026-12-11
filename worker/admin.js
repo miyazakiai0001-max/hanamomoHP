@@ -74,7 +74,7 @@ function login(){
 }
 function list(msg){
   api("/api/posts").then(function(r){
-    var h='<div class="row" style="justify-content:space-between"><h1>記事の一覧</h1><button class="btn" id="nw">＋ 新しい記事</button></div>'+(msg?'<p class="msg">'+esc(msg)+'</p>':"");
+    var h='<div class="row" style="justify-content:space-between"><h1>記事の一覧</h1><span class="row"><button class="btn sub" id="ac">アクセス数</button><button class="btn" id="nw">＋ 新しい記事</button></span></div>'+(msg?'<p class="msg">'+esc(msg)+'</p>':"");
     var ps=r.posts||[];
     if(!ps.length)h+='<div class="card"><p>まだ記事がありません。「＋ 新しい記事」から書いてみましょう。</p></div>';
     ps.forEach(function(p){
@@ -82,9 +82,41 @@ function list(msg){
     });
     app.innerHTML=h;
     $("#nw").onclick=function(){edit(null)};
+    $("#ac").onclick=stats;
     [].forEach.call(app.querySelectorAll("[data-e]"),function(b){b.onclick=function(){edit(b.getAttribute("data-e"))}});
   });
 }
+function stats(){
+  app.innerHTML="<p>集計しています…</p>";
+  api("/api/stats").then(function(r){
+    var ds=r.days||[];
+    function sum(n,k){var t=0;for(var i=0;i<n&&i<ds.length;i++)t+=ds[i][k];return t}
+    var mx=1;ds.forEach(function(d){if(d.v>mx)mx=d.v});
+    var h='<div class="row" style="justify-content:space-between"><h1>アクセス数</h1><button class="btn sub" id="bk">← 記事の一覧</button></div>';
+    h+='<div class="card"><table style="width:100%;border-collapse:collapse;text-align:center"><tr><th></th><th>きょう</th><th>きのう</th><th>7日間</th><th>30日間</th></tr>'+
+      '<tr><th style="text-align:left">見た人（目安）</th><td><b>'+ds[0].u+'</b></td><td>'+(ds[1]?ds[1].u:0)+'</td><td>'+sum7u(ds)+'</td><td>'+sum30u(ds)+'</td></tr>'+
+      '<tr><th style="text-align:left">ページが開かれた回数</th><td><b>'+ds[0].v+'</b></td><td>'+(ds[1]?ds[1].v:0)+'</td><td>'+sum(7,"v")+'</td><td>'+sum(30,"v")+'</td></tr></table>'+
+      '<p class="hint">「見た人」は、1日のうちに同じ端末から何度開いても1人と数えます（日をまたぐと別の人として数えるため、7日間・30日間の人数は延べ人数です）。</p></div>';
+    h+='<div class="card"><b>日ごとのようす</b>';
+    ds.forEach(function(d){var w=Math.max(1,Math.round(d.v/mx*100));h+='<div class="row" style="flex-wrap:nowrap;margin:4px 0;font-size:.85rem"><span style="width:62px">'+d.d.slice(4,6)+"/"+d.d.slice(6)+'</span><span style="flex:1;background:#fbf1ed;border-radius:6px"><i style="display:block;height:14px;width:'+w+'%;background:#ee8497;border-radius:6px"></i></span><span style="width:96px;text-align:right">'+d.u+"人 / "+d.v+"回"+'</span></div>'});
+    h+='</div>';
+    function top(isBlog,title){
+      var m={};
+      ds.slice(0,7).forEach(function(d){d.p.forEach(function(x){var b=x[0].indexOf("/blog/")===0&&x[0]!=="/blog/";if(isBlog!==b)return;var e=m[x[0]]||(m[x[0]]=[0,0]);e[0]+=x[1];e[1]+=x[2]})});
+      var a=Object.keys(m).sort(function(a,b){return m[b][0]-m[a][0]}).slice(0,15);
+      var t='<div class="card"><b>'+title+'（直近7日）</b>';
+      if(!a.length)t+='<p class="hint">まだデータがありません。</p>';
+      a.forEach(function(k){t+='<div class="row" style="flex-wrap:nowrap;justify-content:space-between;margin:6px 0;font-size:.88rem"><a href="'+esc(k)+'" target="_blank" style="word-break:break-all;color:#a8455a">'+esc(k)+'</a><span style="white-space:nowrap">'+m[k][1]+"人 / "+m[k][0]+"回"+'</span></div>'});
+      return t+'</div>';
+    }
+    h+=top(true,"よく見られているブログ記事")+top(false,"よく見られているそのほかのページ");
+    h+='<p class="hint">※おおよその数です。ログインしている自分のアクセスや、検索エンジンなどのロボットは数えません。数え始めたのは、この機能を公開した日からです。</p>';
+    app.innerHTML=h;
+    $("#bk").onclick=function(){list()};
+  });
+}
+function sum7u(ds){var t=0;for(var i=0;i<7&&i<ds.length;i++)t+=ds[i].u;return t}
+function sum30u(ds){var t=0;for(var i=0;i<30&&i<ds.length;i++)t+=ds[i].u;return t}
 function edit(id){
   var load=id?api("/api/post?id="+encodeURIComponent(id)):Promise.resolve({post:{title:"",slug:"",body:"",tags:[],excerpt:"",cover:"",status:"draft"}});
   load.then(function(r){

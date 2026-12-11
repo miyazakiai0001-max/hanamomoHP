@@ -47,3 +47,15 @@
       .catch(function () { /* keep static fallback */ });
   }
 })();
+
+/* アクセス数の集計（個人は特定しません。管理画面のアクセス数に使います） */
+(function () {
+  try {
+    var path = location.pathname;
+    if (path.indexOf('/admin') === 0 || location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
+    var key = 'hm_hit:' + path;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, '1');
+    fetch('/api/hit', { method: 'POST', headers: { 'content-type': 'application/json', 'x-hm': '1' }, body: JSON.stringify({ p: path }), keepalive: true });
+  } catch (e) { /* ignore */ }
+})();

@@ -209,9 +209,48 @@ async function isAuthed(req, env) {
 }
 const problem = (env) => (!env.BLOG ? "保存場所（KV）が接続されていません" : !env.ADMIN_PASSWORD ? "管理用のパスワード（ADMIN_PASSWORD）が登録されていません" : "");
 
+// ---------- アクセス数（簡易）：ページを開いたときにブラウザから /api/hit が呼ばれ、日ごとにKVへ集計 ----------
+const jstDay = (t = Date.now()) => { const d = new Date(t + 9 * 3600e3); return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`; };
+async function hitApi(req, env) {
+  if (!env.BLOG) return new Response(null, { status: 204 });
+  const ua = req.headers.get("user-agent") || "";
+  if (!ua || /bot|crawl|spider|slurp|preview|fetch|monitor|headless|python|curl|wget/i.test(ua)) return new Response(null, { status: 204 });
+  const host = new URL(req.url).host;
+  const org = req.headers.get("origin");
+  if (org && new URL(org).host !== host) return new Response(null, { status: 204 });
+  if (await isAuthed(req, env)) return new Response(null, { status: 204 }); // 管理者本人のアクセスは数えない
+  const body = await req.json().catch(() => ({}));
+  let path = String(body.p || "").split(/[?#]/)[0].replace(/index\.html$/, "");
+  if (!/^\/[\w\-\/.%]{0,118}$/.test(path) || path.startsWith("/admin") || path.startsWith("/api/")) return new Response(null, { status: 204 });
+  try {
+    const day = jstDay();
+    const vid = (await hmac((env.ADMIN_PASSWORD || "s") + day, (req.headers.get("cf-connecting-ip") || "x") + "|" + ua)).slice(0, 10);
+    const key = "st:" + day;
+    const d = (await env.BLOG.get(key, "json")) || { v: 0, u: [], p: {} };
+    d.v++;
+    if (!d.u.includes(vid) && d.u.length < 6000) d.u.push(vid);
+    const e = d.p[path] || (d.p[path] = { v: 0, u: [] });
+    e.v++;
+    if (!e.u.includes(vid) && e.u.length < 1500) e.u.push(vid);
+    if (Object.keys(d.p).length > 400) return new Response(null, { status: 204 });
+    await env.BLOG.put(key, JSON.stringify(d), { expirationTtl: 86400 * 120 });
+  } catch (_) { /* 書き込みの上限などは無視（サイトの表示には影響しません） */ }
+  return new Response(null, { status: 204 });
+}
+async function statsApi(env, days) {
+  const out = [];
+  for (let i = 0; i < days; i++) {
+    const day = jstDay(Date.now() - i * 86400e3);
+    const d = await env.BLOG.get("st:" + day, "json");
+    out.push({ d: day, v: d ? d.v : 0, u: d ? d.u.length : 0, p: d ? Object.entries(d.p).map(([k, x]) => [k, x.v, x.u.length]) : [] });
+  }
+  return json({ days: out });
+}
+
 // ---------- 管理API ----------
 async function api(req, env, url) {
   const p = url.pathname;
+  if (p === "/api/hit" && req.method === "POST") return hitApi(req, env);
   if (p === "/api/state") { const pr = problem(env); return json({ configured: !pr, problem: pr, authed: !pr && (await isAuthed(req, env)) }); }
   if (problem(env)) return json({ error: problem(env) }, 503);
   if (req.method !== "POST" && req.method !== "GET") return json({ error: "method" }, 405);
@@ -230,6 +269,7 @@ async function api(req, env, url) {
   if (p === "/api/logout") return json({ ok: true }, 200, { "set-cookie": "hm_admin=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict" });
   if (!(await isAuthed(req, env))) return json({ error: "ログインしてください" }, 401);
 
+  if (p === "/api/stats") return statsApi(env, 30);
   if (p === "/api/posts") { const idx = await getIndex(env); return json({ posts: [...idx, ...seedList()].sort((a, b) => (a.updated < b.updated ? 1 : -1)) }); }
   if (p === "/api/post" && req.method === "GET") { const post = await env.BLOG.get("post:" + url.searchParams.get("id"), "json"); return json({ post }); }
   if (p === "/api/preview") { const d = await req.json(); const idx = await allPublished(env); const now = new Date().toISOString(); return json({ html: postHtml({ id: "pv", slug: "preview", title: d.title || "（タイトル）", body: d.body || "", excerpt: d.excerpt, tags: d.tags || [], cover: d.cover, created: now, updated: now }, idx, true) }); }
