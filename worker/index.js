@@ -2,7 +2,7 @@
 // 記事・画像は Cloudflare KV（バインド名 BLOG）に保存。パスワードはシークレット ADMIN_PASSWORD。
 import { HEADER, FOOTER, CSSV } from "./layout.js";
 import { ADMIN_HTML } from "./admin.js";
-import { SEED, STICKERS } from "./seed.js";
+import { SEED, STICKERS, ITEMS } from "./seed.js";
 
 const SITE = "https://hanamomo-pets.com";
 const PAGE = 12;
@@ -32,6 +32,12 @@ function stickerCard(id) {
   const title = k ? k.t : "LINEスタンプ";
   const img = k ? k.img : `/images/all/${id}.webp`;
   return `<a class="stk" href="${u}" target="_blank" rel="noopener"><img src="${img}" alt="${esc(title)}（LINEスタンプ）" width="240" height="240" loading="lazy"><b>${esc(title)}</b>${k && k.d ? `<span>${esc(k.d)}</span>` : ""}<em>LINE STOREで見る ›</em></a>`;
+}
+// 商品カード（アフィリエイト）： {{item:キー}}。リンクは広告なので rel="sponsored nofollow noopener"
+function itemCard(key) {
+  const k = ITEMS[key];
+  if (!k) return "";
+  return `<div class="itm"><b>${esc(k.name)}</b>${k.shop ? `<small>${esc(k.shop)}</small>` : ""}${k.note ? `<p>${esc(k.note)}</p>` : ""}<a class="itm-go" href="${esc(k.url)}" target="_blank" rel="sponsored nofollow noopener">${esc(k.btn || "Yahoo!ショッピングで見る")} ›</a></div>`;
 }
 // 図表ブロック： {{chart:題|単位|出典}} 〜 {{/chart}}（行は 項目=数値、先頭*で強調）、{{steps}} 〜 {{/steps}}（行は 見出し|説明）
 function chartHtml(head, rows) {
@@ -68,6 +74,7 @@ export function render(md) {
     if (l.startsWith("> ")) { flushP(); flushL(); flushG(); quote.push(l.slice(2)); continue; }
     flushQ();
     if ((m = l.match(/^\{\{sticker:(\d+)\}\}$/))) { flushP(); flushL(); grid.push(stickerCard(m[1])); continue; }
+    if ((m = l.match(/^\{\{item:([\w-]+)\}\}$/))) { flushP(); flushL(); flushG(); out += itemCard(m[1]); continue; }
     if (!l) { flushP(); flushL(); continue; }
     flushG();
     if ((m = l.match(/^(#{2,3})\s+(.+)$/))) { flushP(); flushL(); out += `<h${m[1].length}${m[1].length === 2 ? ` id="h${++hn}"` : ""}>${inline(m[2])}</h${m[1].length}>`; continue; }
@@ -79,7 +86,7 @@ export function render(md) {
   flushP(); flushL(); flushG(); flushT(); flushQ();
   return out;
 }
-const plain = (md) => String(md || "").replace(/\{\{(chart|steps)[\s\S]*?\{\{\/\}\}/g, "").replace(/^\|.*\|$/gm, "").replace(/^> /gm, "").replace(/\{\{sticker:\d+\}\}/g, "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/^#{2,3}\s+/gm, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*\*/g, "").replace(/^[-・]\s+/gm, "").replace(/\s+/g, " ").trim();
+const plain = (md) => String(md || "").replace(/\{\{(chart|steps)[\s\S]*?\{\{\/\}\}/g, "").replace(/^\|.*\|$/gm, "").replace(/^> /gm, "").replace(/\{\{(sticker:\d+|item:[\w-]+)\}\}/g, "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/^#{2,3}\s+/gm, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*\*/g, "").replace(/^[-・]\s+/gm, "").replace(/\s+/g, " ").trim();
 const autoExcerpt = (md) => plain(md).slice(0, 110);
 const firstImg = (md) => (String(md || "").match(/!\[[^\]]*\]\((\/blog\/img\/[\w.-]+)\)/) || [])[1] || "";
 const abs = (u) => (u ? (u.startsWith("http") ? u : SITE + u) : DEFAULT_IMG);
@@ -158,7 +165,7 @@ function postHtml(p, latest, preview = false) {
   const more = (latest || []).filter((x) => x.id !== p.id).slice(0, 3);
   const main = `<section class="art-hero"><div class="wrap">${crumbs(crumbItems)}<p class="eyebrow">BLOG</p><h1>${esc(p.title)}</h1>
 <p class="art-meta">文：hanamomo（LINEスタンプクリエイター） ／ 公開 <time datetime="${p.created}">${fmtDate(p.created)}</time>${p.updated && ymd(p.updated) !== ymd(p.created) ? ` ／ 更新 ${fmtDate(p.updated)}` : ""}</p>${tagChips(p.tags)}</div></section>
-<article class="wrap art post-body">${cover && !p.body.includes(cover) ? `<figure><img src="${esc(cover)}" alt="${esc(p.title)}"></figure>` : ""}${toc}${render(p.body)}</article>
+<article class="wrap art post-body">${cover && !p.body.includes(cover) ? `<figure><img src="${esc(cover)}" alt="${esc(p.title)}"></figure>` : ""}${/\{\{item:/.test(p.body) ? `<p class="pr-note"><b>PR</b>この記事には、アフィリエイト広告（Yahoo!アフィリエイト）を含みます。商品リンクから購入されると、運営者に報酬が入ることがあります。</p>` : ""}${toc}${render(p.body)}</article>
 ${faqHtml}
 <section class="wrap art post-cta"><div class="tip"><b>hanamomoのLINEスタンプ</b><p>犬と猫のスタンプを600セット以上つくっています。<a href="/stickers/all/">全スタンプ検索</a>や<a href="/newyear/">お正月スタンプ特集</a>もどうぞ。</p></div>
 <p><a class="line-big" href="https://store.line.me/stickershop/author/2098512/ja" target="_blank" rel="noopener"><span class="line-ico">LINE</span>LINE STOREで見る</a></p></section>

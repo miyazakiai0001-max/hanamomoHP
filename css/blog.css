@@ -73,3 +73,12 @@
   .tbl thead th,.tbl tbody th{white-space:normal}
   .tbl tbody th{width:32%}
 }
+
+.pr-note{margin:0 0 18px;padding:10px 14px;border-radius:12px;background:#f6f1ec;font-size:.8rem;line-height:1.7;color:var(--brown-soft)}
+.pr-note b{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:6px;background:var(--brown);color:#fff;font-size:.72rem;letter-spacing:.06em}
+.itm{display:flex;flex-direction:column;gap:4px;margin:14px 0;padding:16px 18px;border-radius:18px;background:#fff;border:1px solid #f0e2d8;box-shadow:0 14px 28px -24px rgba(107,74,62,.8)}
+.art .itm b{font-size:.98rem;line-height:1.5;background:none;padding:0;box-shadow:none}
+.itm small{font-size:.74rem;color:var(--brown-soft)}
+.itm p{margin:2px 0 6px;font-size:.86rem;line-height:1.8}
+.art a.itm-go{align-self:flex-start;padding:8px 20px;border-radius:99px;background:#ff0033;color:#fff;font-size:.84rem;font-weight:700;text-decoration:none}
+.art a.itm-go:hover{opacity:.88}
