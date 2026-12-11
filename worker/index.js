@@ -37,7 +37,9 @@ function stickerCard(id) {
 function itemCard(key) {
   const k = ITEMS[key];
   if (!k) return "";
-  return `<div class="itm"><b>${esc(k.name)}</b>${k.shop ? `<small>${esc(k.shop)}</small>` : ""}${k.note ? `<p>${esc(k.note)}</p>` : ""}<a class="itm-go" href="${esc(k.url)}" target="_blank" rel="sponsored nofollow noopener">${esc(k.btn || "Yahoo!ショッピングで見る")} ›</a></div>`;
+  const go = esc(k.url);
+  const im = k.img ? `<a class="itm-img" href="${go}" target="_blank" rel="sponsored nofollow noopener"><img src="${esc(k.img)}" alt="${esc(k.name)}" width="140" height="140" loading="lazy" referrerpolicy="no-referrer"></a>` : "";
+  return `<div class="itm${k.img ? " has-img" : ""}">${im}<div class="itm-t"><b>${esc(k.name)}</b>${k.shop ? `<small>${esc(k.shop)}</small>` : ""}${k.note ? `<p>${esc(k.note)}</p>` : ""}<a class="itm-go" href="${go}" target="_blank" rel="sponsored nofollow noopener">${esc(k.btn || "Yahoo!ショッピングで見る")} ›</a></div></div>`;
 }
 // 図表ブロック： {{chart:題|単位|出典}} 〜 {{/chart}}（行は 項目=数値、先頭*で強調）、{{steps}} 〜 {{/steps}}（行は 見出し|説明）
 function chartHtml(head, rows) {
