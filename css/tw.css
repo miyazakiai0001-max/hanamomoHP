@@ -1,0 +1,5 @@
+/* 台湾版（繁體中文）用: 日本語フォントの代わりに繁体字フォントを使う。見た目は日本語サイトと同じ */
+html[lang="zh-Hant-TW"] body,
+html[lang="zh-Hant-TW"] :where(h1,h2,h3,h4,p,a,span,b,li,button,summary,small,em,i,time,div){font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+html[lang="zh-Hant-TW"] h1,html[lang="zh-Hant-TW"] .sec-title,html[lang="zh-Hant-TW"] .hero-cta{font-weight:900;letter-spacing:.04em}
+html[lang="zh-Hant-TW"] .line-ico{font-family:Arial,sans-serif}
