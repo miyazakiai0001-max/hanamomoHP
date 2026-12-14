@@ -1,0 +1,5 @@
+/* 韓国版（한국어）用: 日本語フォントの代わりにハングルフォントを使う。見た目は日本語サイトと同じ */
+html[lang="ko"] body,
+html[lang="ko"] :where(h1,h2,h3,h4,p,a,span,b,li,button,summary,small,em,i,time,div){font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+html[lang="ko"] h1,html[lang="ko"] .sec-title,html[lang="ko"] .hero-cta{font-weight:900;letter-spacing:.02em}
+html[lang="ko"] .line-ico{font-family:Arial,sans-serif}
