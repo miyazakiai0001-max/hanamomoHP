@@ -1,0 +1,8 @@
+worker
+tools
+data
+_tmp
+.github
+.git
+wrangler.jsonc
+*.md
