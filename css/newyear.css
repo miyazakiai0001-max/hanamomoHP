@@ -208,3 +208,7 @@
 .up-none{margin:20px 0 0}
 .up-group{scroll-margin-top:90px}
 @media (max-width:760px){.up-pick-grid{grid-template-columns:1fr 1fr}.up-filter{padding:12px}}
+
+.ny-other .coin-badge{font-size:1.15rem}
+.ny-other .up small{display:block;padding:0 8px 8px;font-size:.72rem;color:#7a5a4a}
+.ny-other .up-img i.coin{background:#c8161d;color:#fff}
