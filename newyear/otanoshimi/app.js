@@ -220,7 +220,7 @@ function maker() {
       el("div", { class: "links" }, addFrom, copy),
       el("p", { class: "fine" }, (isEve ? "相手は今すぐ開けられます（1月7日まで）。" : "相手が開けられるのは 1月1日から7日まで。") + "名前は送るリンクの中にだけ入り、当サイトには保存されません。")),
     el("div", { class: "links" }, el("a", { href: "/newyear/" }, "お正月スタンプ特集へ")),
-    el("a", { class: "ura", href: "ura/" + (TEST ? "?test=1" : ""), }, "裏モード（ドパガキ向け）"),
+    el("a", { class: "ura", href: "ura/" + (TEST ? "?test=1" : ""), "aria-label": "裏モード" }, "裏"),
   );
   video.play().catch(() => {});
 }

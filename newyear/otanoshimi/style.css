@@ -101,7 +101,7 @@ header::before{content:"";position:absolute;inset:-14px -20px;z-index:-1;backgro
 .gift .atena{left:22%;right:22%;bottom:3%;border-radius:99px;background:rgba(255,253,246,.94);box-shadow:0 0 0 1px var(--kin)}
 .cheer{white-space:pre-line}
 #sound{right:18px;white-space:nowrap}
-.ura{display:block;width:max-content;margin:22px auto 0;padding:8px 18px;border:2px dashed #ff5fc4;border-radius:99px;color:#ffd1ef;font-size:.85rem;text-decoration:none}
+.ura{display:block;width:28px;height:28px;margin:26px 8px 0 auto;border:1px solid var(--kin);border-radius:5px;color:var(--kin);font-size:.75rem;line-height:26px;text-align:center;text-decoration:none;opacity:.3}
 #movie{overflow:hidden}
 #movie::before{content:"";position:absolute;inset:-40px;background:url(img/poster.jpg) center/cover;filter:blur(28px) brightness(.55)}
 #movie video{position:relative;object-fit:contain}
