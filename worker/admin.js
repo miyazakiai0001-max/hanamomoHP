@@ -122,8 +122,18 @@ function stats(){
     }
     h+=top(true,"よく見られているブログ記事")+top(false,"よく見られているそのほかのページ");
     h+='<p class="hint">※おおよその数です。ログインしている自分のアクセスや、検索エンジンなどのロボットは数えません。数え始めたのは、この機能を公開した日からです。</p>';
+    h+='<div class="card"><b>福たたきのランキング</b><div id="rk"><p class="hint">読み込み中…</p></div><p class="hint">不適切な名前は「消す」で削除できます。</p></div>';
     app.innerHTML=h;
+    ranking();
     $("#bk").onclick=function(){list()};
+  });
+}
+function ranking(){
+  api("/api/rank-list").then(function(r){
+    var box=$("#rk");if(!box)return;
+    var a=r.list||[];
+    box.innerHTML=a.length?a.map(function(x,i){return '<div class="row" style="flex-wrap:nowrap;justify-content:space-between;margin:6px 0;font-size:.9rem"><span>'+(i+1)+'位　'+esc(x.n)+'　'+Number(x.s)+'点</span><button class="btn sm red" data-r="'+esc(x.id)+'">消す</button></div>'}).join(""):'<p class="hint">まだ記録がありません。</p>';
+    [].forEach.call(box.querySelectorAll("[data-r]"),function(b){b.onclick=function(){if(confirm("この記録を消します。元に戻せません。よろしいですか？"))api("/api/rank-del",{id:b.getAttribute("data-r")}).then(ranking)}});
   });
 }
 function sum7u(ds){var t=0;for(var i=0;i<7&&i<ds.length;i++)t+=ds[i].u;return t}

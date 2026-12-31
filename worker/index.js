@@ -263,6 +263,38 @@ async function evApi(req, env) {
   } catch (_) { /* 書き込みの上限などは無視 */ }
   return done();
 }
+// ---------- 福たたきのランキング（ニックネームと点数だけを保存） ----------
+const RANK_KEY = "rank:mole", RANK_KEEP = 20, RANK_SHOW = 10, RANK_MAX_SCORE = 5000, RANK_DAILY_WRITES = 200;
+const RANK_NG = /https?|www|\.com|@|\d{5,}|死ね|しね|殺|ころす|きもい|キモい|ブス|ちんこ|まんこ|セックス|レイプ|ガイジ|fuck|shit|sex|nigg/i;
+const rankList = async (env) => (await env.BLOG.get(RANK_KEY, "json")) || { list: [], day: "", w: 0 };
+const rankPublic = (d) => d.list.slice(0, RANK_SHOW).map((x) => ({ n: x.n, s: x.s }));
+async function rankApi(req, env) {
+  if (!env.BLOG) return json({ error: "ランキングは準備中です" }, 503);
+  if (req.method === "GET") return json({ top: rankPublic(await rankList(env)) });
+  const ua = req.headers.get("user-agent") || "", org = req.headers.get("origin");
+  if (req.headers.get("x-hm") !== "1" || !ua || /bot|crawl|spider|headless|python|curl|wget/i.test(ua) || (org && new URL(org).host !== new URL(req.url).host)) return json({ error: "送れませんでした" }, 403);
+  const body = await req.json().catch(() => ({}));
+  const n = String(body.n || "").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, "").trim().slice(0, 8);
+  const s = Math.floor(Number(body.s));
+  if (!n || !(s > 0 && s <= RANK_MAX_SCORE)) return json({ error: "名前か点数が正しくありません" }, 400);
+  if (RANK_NG.test(n)) return json({ error: "その名前は使えません。別の名前にしてね" }, 400);
+  const d = await rankList(env);
+  const old = d.list.find((x) => x.n === n);
+  const fits = d.list.length < RANK_KEEP || s > d.list[d.list.length - 1].s;
+  if (fits && (!old || s > old.s)) { // 同じ名前は一番いい記録だけ
+    const day = jstDay();
+    if (d.day !== day) { d.day = day; d.w = 0; }
+    if (d.w >= RANK_DAILY_WRITES) return json({ error: "今日の受付は終了しました。また明日！" }, 429);
+    d.w++;
+    d.list = d.list.filter((x) => x.n !== n);
+    d.list.push({ n, s, id: [...crypto.getRandomValues(new Uint8Array(6))].map((b) => b.toString(16).padStart(2, "0")).join("") });
+    d.list.sort((a, b) => b.s - a.s);
+    d.list = d.list.slice(0, RANK_KEEP);
+    await env.BLOG.put(RANK_KEY, JSON.stringify(d), { expirationTtl: 86400 * 120 });
+  }
+  const i = d.list.findIndex((x) => x.n === n && x.s === s);
+  return json({ top: rankPublic(d), rank: i < 0 ? 0 : i + 1 });
+}
 async function statsApi(env, days) {
   const out = [];
   for (let i = 0; i < days; i++) {
@@ -279,6 +311,7 @@ async function api(req, env, url) {
   const p = url.pathname;
   if (p === "/api/hit" && req.method === "POST") return hitApi(req, env);
   if (p === "/api/ev" && req.method === "POST") return evApi(req, env);
+  if (p === "/api/rank" && (req.method === "GET" || req.method === "POST")) return rankApi(req, env);
   if (p === "/api/state") { const pr = problem(env); return json({ configured: !pr, problem: pr, authed: !pr && (await isAuthed(req, env)) }); }
   if (problem(env)) return json({ error: problem(env) }, 503);
   if (req.method !== "POST" && req.method !== "GET") return json({ error: "method" }, 405);
@@ -298,6 +331,8 @@ async function api(req, env, url) {
   if (!(await isAuthed(req, env))) return json({ error: "ログインしてください" }, 401);
 
   if (p === "/api/stats") return statsApi(env, 30);
+  if (p === "/api/rank-list") return json({ list: (await rankList(env)).list });
+  if (p === "/api/rank-del") { const { id } = await req.json(); const d = await rankList(env); d.list = d.list.filter((x) => x.id !== id); await env.BLOG.put(RANK_KEY, JSON.stringify(d), { expirationTtl: 86400 * 120 }); return json({ ok: true }); }
   if (p === "/api/posts") { const idx = await getIndex(env); return json({ posts: [...idx, ...seedList()].sort((a, b) => (a.updated < b.updated ? 1 : -1)) }); }
   if (p === "/api/post" && req.method === "GET") { const post = await env.BLOG.get("post:" + url.searchParams.get("id"), "json"); return json({ post }); }
   if (p === "/api/preview") { const d = await req.json(); const idx = await allPublished(env); const now = new Date().toISOString(); return json({ html: postHtml({ id: "pv", slug: "preview", title: d.title || "（タイトル）", body: d.body || "", excerpt: d.excerpt, tags: d.tags || [], cover: d.cover, created: now, updated: now }, idx, true) }); }
