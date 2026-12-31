@@ -126,12 +126,41 @@ body .pk-card.r3{--glow:170,90,255}body .pk-card.r4{--glow:255,80,220}body .pk-c
 body .pk-card.r4,body .pk-card.r5{box-shadow:0 0 calc(var(--peek) * 46px) calc(var(--peek) * 12px) rgba(var(--glow),var(--peek))}
 body .pk-card.r4.open,body .pk-card.r5.open{box-shadow:0 0 46px 14px rgba(var(--glow),.95)}
 body .pk-face.SSR{border-color:#9b4dff;background:linear-gradient(160deg,#fff,#d9b8ff 60%,#f4e8ff)}
-body .pk-face.LR{border-color:#fff200;color:#fff200;background:linear-gradient(120deg,#000,#5a3a00,#000,#5a3a00,#000);background-size:300% 100%;animation:pkholo 1.6s linear infinite}
-body .pk-face.LR .pk-name,body .pk-face.LR .pk-text,body .pk-face.LR .pk-rare{color:#fff200}
+body .pk-face.LR{border-color:#fff;color:#14002b;background:linear-gradient(115deg,#ff6b8a,#ffb347,#fff36b,#7dffa8,#6fdcff,#b39bff,#ff7ac6,#ff6b8a);background-size:300% 100%;animation:pkholo 1s linear infinite;box-shadow:inset 0 0 0 3px #fff}
+body .pk-face.LR .pk-name,body .pk-face.LR .pk-text,body .pk-face.LR .pk-rare{color:#14002b}
+
 #boom.SSR{background:radial-gradient(circle,#b14dff,#1c0040 75%)}
 #boom.LR{background:radial-gradient(circle,#8a6a00,#000 75%)}
 #boom.LR img{border-color:#fff200;box-shadow:0 0 80px 20px #fff200}
 .card .got{display:block;width:min(72%,260px);margin:6px auto;border:5px solid #fff;border-radius:14px;box-shadow:0 0 26px #fff200}
+/* 金と虹（超レア） */
+.pk-back.gold{border-color:#fff6b0;background:linear-gradient(115deg,#7a5200,#ffd84a 25%,#fffbe0 40%,#d99a00 60%,#ffe680 80%,#8a5a00);background-size:300% 100%;animation:pkholo 1.2s linear infinite;box-shadow:0 0 34px 12px #ffd000}
+.pk-back.rain{border-color:#fff;background:linear-gradient(115deg,#ff2d55,#ff9500,#ffee00,#2ee66b,#00c8ff,#7a5cff,#ff2d9c,#ff2d55);background-size:300% 100%;animation:pkholo .8s linear infinite,hue 1.5s linear infinite;box-shadow:0 0 44px 16px #ff5ad1}
+.pk-card.t-gold{animation:pkin .3s ease-out,beat .35s ease-in-out infinite alternate}
+.pk-card.t-rain{animation:pkin .3s ease-out,beat .22s ease-in-out infinite alternate}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+body .pk-face.SSR,body .pk-face.UR{border-color:#ffd000;background:linear-gradient(115deg,#8a6000,#ffe27a 30%,#fffbe0 45%,#e0a800 65%,#fff0a0);background-size:300% 100%;animation:pkholo 1.4s linear infinite;color:#3a2600}
+#boom.gold{background:radial-gradient(circle,#fff6b0,#d99a00 40%,#3a2400 80%)}
+#boom.gold img{border-color:#ffe35a;box-shadow:0 0 90px 24px #ffd000}
+#boom.rain{background:linear-gradient(135deg,#ff2d55,#ff9500,#ffee00,#2ee66b,#00c8ff,#7a5cff,#ff2d9c);background-size:300% 300%;animation:rainbg 1s linear infinite alternate}
+@keyframes rainbg{from{background-position:0 0}to{background-position:100% 100%}}
+#boom .word1{white-space:nowrap}
+#boom.lv3 .word1{font-size:min(2.9rem,11.5vw)}
+#boom.rain img{border-color:#fff;box-shadow:0 0 90px 30px #fff}
+#boom .coin{position:absolute;top:-30px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8c0,#ffc800 55%,#a86f00);border:2px solid #7a5000;animation:coin 1.3s linear infinite both;pointer-events:none}
+@keyframes coin{from{transform:translateY(0) rotateY(0)}to{transform:translateY(110vh) rotateY(900deg)}}
+/* スロット */
+.reel.gold{box-shadow:0 0 30px 10px #ffd000;background:#ffe680}.reel.rain{box-shadow:0 0 30px 10px #ff5ad1;background:linear-gradient(135deg,#ff9500,#ffee00,#2ee66b,#00c8ff,#ff2d9c);background-size:300% 300%;animation:rainbg .5s linear infinite alternate}.reel.hot{box-shadow:0 0 26px 8px #ff2e93}
+.stopbtn{font-size:1.6rem}
+.btn:disabled{opacity:.5}
+/* 福たたき */
+.moles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;touch-action:none}
+.hole{aspect-ratio:1;padding:4px;border:4px solid #000;border-radius:18px;background:radial-gradient(ellipse at 50% 80%,#000 0 45%,#3b0a7a 75%);cursor:pointer;overflow:hidden;touch-action:none}
+.hole img{width:100%;height:100%;object-fit:cover;border-radius:12px;pointer-events:none;animation:punch .18s cubic-bezier(.2,1.9,.4,1)}
+.hole.gold{border-color:#ffd000;box-shadow:0 0 24px 8px #ffd000}.hole.rain{border-color:#fff;box-shadow:0 0 30px 10px #ff5ad1;background:linear-gradient(135deg,#ff2d55,#ffee00,#2ee66b,#00c8ff,#ff2d9c);background-size:300% 300%;animation:rainbg .4s linear infinite alternate}
+.hole.bonk{background:#fff200}
+.combo{height:1.8em;font-size:1.6rem;color:#fff200;-webkit-text-stroke:5px #000;paint-order:stroke fill}
+
 /* 10枚スクラッチ */
 .when.four{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tickets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
@@ -152,3 +181,7 @@ body .pk-face.LR .pk-name,body .pk-face.LR .pk-text,body .pk-face.LR .pk-rare{co
 .ugrid span.dim{filter:brightness(.45)}
 .uresult{font-size:2rem;margin:10px 0}
 .uresult.win{font-size:min(3.2rem,13vw);color:#fff200;-webkit-text-stroke:6px #000;paint-order:stroke fill;animation:beat .4s ease-in-out infinite alternate}
+
+/* 裏面の上にカードの文字が透けないように */
+.pk-back{z-index:2}
+#boom.lv3.rain .word1,#boom.lv3.gold .word1{background:none;color:#fff200;-webkit-text-stroke:8px #000;filter:none}
