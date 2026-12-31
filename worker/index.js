@@ -239,12 +239,37 @@ async function hitApi(req, env) {
   } catch (_) { /* 書き込みの上限などは無視（サイトの表示には影響しません） */ }
   return new Response(null, { status: 204 });
 }
+// ---------- お正月企画：開かれた・送った・共有した回数（名前などは保存しません） ----------
+const EV_KEY = /^(n|u)\.(view|recv|send|reply|share)\.(o|u|s|c|tap|p|d|sc|-)$/;
+const EV_DAILY_MAX = 700; // KV無料枠の書き込み（1日約1000回）を使い切って、記事の保存ができなくならないように
+async function evApi(req, env) {
+  const done = () => new Response(null, { status: 204 });
+  if (!env.BLOG) return done();
+  const ua = req.headers.get("user-agent") || "";
+  if (!ua || /bot|crawl|spider|slurp|preview|fetch|monitor|headless|python|curl|wget/i.test(ua)) return done();
+  const org = req.headers.get("origin");
+  if (org && new URL(org).host !== new URL(req.url).host) return done();
+  if (await isAuthed(req, env)) return done(); // 管理者本人は数えない
+  const body = await req.json().catch(() => ({}));
+  const e = String(body.e || "");
+  if (!EV_KEY.test(e)) return done();
+  try {
+    const key = "ev:" + jstDay();
+    const d = (await env.BLOG.get(key, "json")) || { n: 0, c: {} };
+    if (d.n >= EV_DAILY_MAX) return done();
+    d.n++;
+    d.c[e] = (d.c[e] || 0) + 1;
+    await env.BLOG.put(key, JSON.stringify(d), { expirationTtl: 86400 * 120 });
+  } catch (_) { /* 書き込みの上限などは無視 */ }
+  return done();
+}
 async function statsApi(env, days) {
   const out = [];
   for (let i = 0; i < days; i++) {
     const day = jstDay(Date.now() - i * 86400e3);
     const d = await env.BLOG.get("st:" + day, "json");
-    out.push({ d: day, v: d ? d.v : 0, u: d ? d.u.length : 0, p: d ? Object.entries(d.p).map(([k, x]) => [k, x.v, x.u.length]) : [] });
+    const ev = await env.BLOG.get("ev:" + day, "json");
+    out.push({ d: day, e: ev ? ev.c : {}, v: d ? d.v : 0, u: d ? d.u.length : 0, p: d ? Object.entries(d.p).map(([k, x]) => [k, x.v, x.u.length]) : [] });
   }
   return json({ days: out });
 }
@@ -253,6 +278,7 @@ async function statsApi(env, days) {
 async function api(req, env, url) {
   const p = url.pathname;
   if (p === "/api/hit" && req.method === "POST") return hitApi(req, env);
+  if (p === "/api/ev" && req.method === "POST") return evApi(req, env);
   if (p === "/api/state") { const pr = problem(env); return json({ configured: !pr, problem: pr, authed: !pr && (await isAuthed(req, env)) }); }
   if (problem(env)) return json({ error: problem(env) }, 503);
   if (req.method !== "POST" && req.method !== "GET") return json({ error: "method" }, 405);

@@ -100,6 +100,17 @@ function stats(){
     h+='<div class="card"><b>日ごとのようす</b>';
     ds.forEach(function(d){var w=Math.max(1,Math.round(d.v/mx*100));h+='<div class="row" style="flex-wrap:nowrap;margin:4px 0;font-size:.85rem"><span style="width:62px">'+d.d.slice(4,6)+"/"+d.d.slice(6)+'</span><span style="flex:1;background:#fbf1ed;border-radius:6px"><i style="display:block;height:14px;width:'+w+'%;background:#ee8497;border-radius:6px"></i></span><span style="width:96px;text-align:right">'+d.u+"人 / "+d.v+"回"+'</span></div>'});
     h+='</div>';
+    function ev(n,mode,act,type){var t=0;for(var i=0;i<n&&i<ds.length;i++){var c=ds[i].e||{};for(var k in c){var x=k.split(".");if((!mode||x[0]===mode)&&x[1]===act&&(!type||x[2]===type))t+=c[k]}}return t}
+    function table(title,rows){
+      var t='<div class="card"><b>'+title+'</b><table style="width:100%;border-collapse:collapse;text-align:center;font-size:.88rem"><tr><th></th><th>きょう</th><th>きのう</th><th>30日間</th></tr>';
+      rows.forEach(function(r){var y=ev(2,r[1],r[2],r[3])-ev(1,r[1],r[2],r[3]);t+='<tr style="border-top:1px solid #f6e3df"><th style="text-align:left">'+r[0]+'</th><td><b>'+ev(1,r[1],r[2],r[3])+'</b></td><td>'+y+'</td><td>'+ev(30,r[1],r[2],r[3])+'</td></tr>'});
+      return t+'</table></div>';
+    }
+    var ny=table("お正月企画（通常版）",[["ページを開いた","n","view"],["LINEで送った","n","send"],["受け取って開いた","n","recv"],["結果を知らせた","n","reply"],["ほかの人に共有","n","share"]])+
+      table("お正月企画（裏モード）",[["ページを開いた","u","view"],["LINEで送った","u","send"],["受け取って開いた","u","recv"],["結果を知らせた","u","reply"],["ほかの人に共有","u","share"]])+
+      table("送られた種類",[["おみくじ","n","send","o"],["運勢","n","send","u"],["スクラッチ","n","send","s"],["カード開封","n","send","c"],["裏：10枚スクラッチ","u","send","sc"],["裏：連打ガチャ","u","send","tap"],["裏：ミームパック","u","send","p"],["裏：爆踊りDJ","u","send","d"]])+
+      '<p class="hint">※「送った」「共有」はボタンが押された回数です（実際に送信されたかはLINE側のためわかりません）。ログイン中の自分の操作は数えません。数え始めるのは、この機能を公開した後からです。多い日は1日700件で数えるのを止めます。</p>';
+    h=h.replace('<div class="card">',ny+'<div class="card">');
     function top(isBlog,title){
       var m={};
       ds.slice(0,7).forEach(function(d){d.p.forEach(function(x){var b=x[0].indexOf("/blog/")===0&&x[0]!=="/blog/";if(isBlog!==b)return;var e=m[x[0]]||(m[x[0]]=[0,0]);e[0]+=x[1];e[1]+=x[2]})});
