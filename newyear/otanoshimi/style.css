@@ -101,7 +101,7 @@ header::before{content:"";position:absolute;inset:-14px -20px;z-index:-1;backgro
 .gift .atena{left:22%;right:22%;bottom:3%;border-radius:99px;background:rgba(255,253,246,.94);box-shadow:0 0 0 1px var(--kin)}
 .cheer{white-space:pre-line}
 #sound{right:18px;white-space:nowrap}
-.ura{display:block;width:34px;height:34px;margin:22px auto 0;border:1px solid var(--kin);border-radius:6px;color:var(--kin);font-size:.9rem;line-height:32px;text-decoration:none;opacity:.45}
+.ura{display:block;width:max-content;margin:22px auto 0;padding:8px 18px;border:2px dashed #ff5fc4;border-radius:99px;color:#ffd1ef;font-size:.85rem;text-decoration:none}
 #movie{overflow:hidden}
 #movie::before{content:"";position:absolute;inset:-40px;background:url(img/poster.jpg) center/cover;filter:blur(28px) brightness(.55)}
 #movie video{position:relative;object-fit:contain}
@@ -117,3 +117,16 @@ header::before{content:"";position:absolute;inset:-14px -20px;z-index:-1;backgro
 .when button{padding:10px 4px;font:inherit;font-size:.9rem;color:var(--kin);background:rgba(0,0,0,.3);border:1px solid var(--kin);border-radius:8px}
 .when small{display:block;font-size:.66rem;opacity:.85}
 .when button[aria-pressed="true"]{color:#4a0710;background:var(--foil)}
+.tiles{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}
+.tiles button{font-size:.72rem!important;padding-left:2px!important;padding-right:2px!important}
+.tiles button img{border-radius:8px}
+.deck.silver button{aspect-ratio:4/3;color:#3c424d;background:linear-gradient(115deg,#8b929c,#eef1f5 40%,#a5acb6 60%,#fff 75%,#8b929c);background-size:220% 100%}
+.scratch.silver{aspect-ratio:1!important}
+.scratch .grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:6px;padding:8px;background:#f6edd8}
+.scratch .grid span{min-height:0;border-radius:10px;overflow:hidden;border:3px solid #c9a94f}
+.scratch .grid img{display:block;width:100%;height:100%;object-fit:cover}
+.scratch.done .grid span.match{border-color:#e01b3c;box-shadow:0 0 16px #ff4d6a;animation:match .5s ease-in-out infinite alternate}
+.scratch.done .grid span:not(.match){filter:brightness(.8)}
+@keyframes match{to{transform:scale(1.07)}}
+.verdict{margin-top:14px;padding:14px;border-radius:10px;background:#f6edd8;color:var(--ink);text-align:center}
+.verdict b{display:block;font-family:"Yuji Syuku",serif;font-size:2.6rem;color:var(--beni)}

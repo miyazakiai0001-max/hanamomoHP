@@ -8,8 +8,29 @@ const TEST = new URLSearchParams(location.search).has("test");
 const TYPES = {
   o: { name: "おみくじ", img: "img/o.webp", act: "おみくじを引く" },
   u: { name: "新年の運勢", img: "img/u.webp", act: "運勢をひらく" },
-  s: { name: "福けずり", img: "img/s.webp", act: "" },
+  s: { name: "スクラッチ", img: "img/s.webp", act: "" },
+  c: { name: "カード開封", img: "img/cards/n8.webp", act: "" },
 };
+const CARDS = [
+  ["n1", "N", "柴の子", "まっすぐな目で、来年も元気。"],
+  ["n2", "N", "白い子猫", "ふわっと良いことが寄ってくる。"],
+  ["n3", "N", "ほおぶくろハム", "こつこつ貯まる一年。"],
+  ["n5", "N", "子うさぎ", "ぴょんと一歩ふみ出せる。"],
+  ["n4", "R", "どっしりゴリラ", "何があってもどっしり構えて吉。"],
+  ["n6", "R", "もこもこプードル", "人に恵まれる一年。"],
+  ["n7", "SR", "初日の出の柴", "出だしから追い風。"],
+  ["n8", "SR", "金屏風の白猫", "金運がにっこりほほえむ。"],
+  ["n9", "UR", "暁の王者ゴリラ", "今年はあなたが主役。勝負どころで必ず強い。"],
+];
+// スクラッチに出る動物と、そろったときの運
+const SYMBOLS = [
+  ["n1", "柴犬", "仲間運", "心強い味方が増える一年。"],
+  ["n2", "子猫", "恋愛運", "うれしい出来事が寄ってくる一年。"],
+  ["n3", "ハムスター", "金運", "お得な話がぽんと舞い込む一年。"],
+  ["n4", "ゴリラ", "勝負運", "ここぞで力が出る一年。"],
+  ["n5", "うさぎ", "飛躍運", "大きく一歩跳べる一年。"],
+  ["n6", "プードル", "癒やし運", "笑って過ごせる時間が増える一年。"],
+];
 const RANKS = [["大大吉", 8], ["大吉", 34], ["中吉", 24], ["小吉", 16], ["吉", 14], ["末吉", 4]];
 const POEMS = {
   大大吉: "初日さす　ひらく扉の　その先に　思いを超える　福の来たれり",
@@ -33,13 +54,6 @@ const WORK = ["任されることが増える", "得意が認められる", "早
 const COLOR = ["金色", "桜色", "紅色", "若草色", "空色", "藤色", "白", "山吹色"];
 const ITEM = ["丸いキーホルダー", "新しいハンカチ", "温かいお茶", "手書きのメモ", "肉球の小物", "お気に入りの靴下", "小さな鏡", "みかん"];
 const KIND = ["初日の出", "宝船", "若竹", "紅梅", "鶴", "福まねき猫"];
-const PRIZE = [
-  ["特賞", "福の神", "今年の運を総取り。何をしても追い風です。", 6],
-  ["一等", "金運", "思いがけない「お得」が舞い込む予感。", 18],
-  ["二等", "良縁", "すてきなご縁がつながる一年。", 22],
-  ["三等", "笑門", "笑った数だけ、幸せが増えます。", 26],
-  ["福賞", "健やか", "元気いっぱいで過ごせる一年。", 28],
-];
 
 const $ = (s) => document.querySelector(s);
 const app = $("#app");
@@ -206,7 +220,7 @@ function maker() {
       el("div", { class: "links" }, addFrom, copy),
       el("p", { class: "fine" }, (isEve ? "相手は今すぐ開けられます（1月7日まで）。" : "相手が開けられるのは 1月1日から7日まで。") + "名前は送るリンクの中にだけ入り、当サイトには保存されません。")),
     el("div", { class: "links" }, el("a", { href: "/newyear/" }, "お正月スタンプ特集へ")),
-    el("a", { class: "ura", href: "ura/" + (TEST ? "?test=1" : ""), "aria-label": "裏モード" }, "裏"),
+    el("a", { class: "ura", href: "ura/" + (TEST ? "?test=1" : ""), }, "裏モード（ドパガキ向け）"),
   );
   video.play().catch(() => {});
 }
@@ -265,7 +279,7 @@ function receiver(p, demo = false) {
   }
   function play() {
     foil(60);
-    if (type === "o") omikuji(); else if (type === "u") uranai(); else scratch();
+    if (type === "o") omikuji(); else if (type === "u") uranai(); else if (type === "c") pack(); else scratch();
   }
   function ritual(title, cls, ms, sound, done) {
     const tool = el("div", { class: "tool" }, el("img", { src: TYPES[type].img, alt: "" }));
@@ -292,37 +306,63 @@ function receiver(p, demo = false) {
         el("p", { class: "fine" }, "お正月のお楽しみ占いです")), kind + "の相");
     });
   }
-  function scratch() {
-    // 9枚の中身はリンクごとに並びが決まる。選んだ1枚が自分の結果
-    const deck = [0, 1, 2, 2, 3, 3, 4, 4, 4];
-    for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
-    const cards = deck.map((_, i) => el("button", { type: "button", "aria-label": i + 1 + "枚目を選ぶ", onclick: () => { koto(587.3); koto(880, 0.1); peel(deck, i); } }, "福"));
-    show(head(), el("p", { class: "rule" }, "運試し 一枚だけ選んで"), el("div", { class: "deck" }, ...cards), el("p", { class: "sub" }, "特賞は九枚のうち一枚"));
+  function pack() {
+    const box = el("div", {});
+    show(head(), box);
+    Pack.start(box, {
+      cards: CARDS, base: "img/cards/", seed: [n, f, p.get("r") || ""].join("|"), names: ["寿パック", "福パック", "夢パック"],
+      alive: (node) => node.isConnected,
+      sfx: (k) => {
+        if (k === "tear") { rattle(0); drum(0.1, 160, 55, 0.5, 0.5); }
+        else if (k === "UR") { fanfare(); [1174.7, 1318.5, 1568].forEach((v, i) => koto(v, 0.3 + i * 0.12)); }
+        else if (k === "SR") [587.3, 784, 880, 1174.7].forEach((v, i) => koto(v, i * 0.09));
+        else koto(k === "R" ? 784 : 587.3);
+      },
+      party: (level) => celebrate(Math.max(1, level)),
+      done: (best) => {
+        const share = !demo && f && el("a", { class: "btn line", target: "_blank", rel: "noopener", href: lineUrl(`${f}さん、ありがとう。\nカード開封で「${best.rarity} ${best.name}」が出ました。\nあなたもどうぞ。\n${pageUrl()}`) }, "結果をLINEで知らせる");
+        return el("div", {}, ...[share, invite(), sendToo(), el("p", { class: "fine" }, "お楽しみ用のカードです。賞品や金銭はもらえません。")].filter(Boolean));
+      },
+    });
   }
-  function peel(deck, chosenCard) {
-    const [rank, name, msg] = PRIZE[deck[chosenCard]];
-    const w = deck[chosenCard] < 2 ? 1 : 30;
-    const others = () => el("div", {}, el("p", { class: "rule" }, "ほかの札の中身"), el("div", { class: "deck open" }, ...deck.map((k, i) => el("button", { type: "button", class: i === chosenCard ? "mine" : "", disabled: "" }, el("small", {}, PRIZE[k][0]), PRIZE[k][1]))));
+  function scratch() {
+    const cards = [1, 2, 3, 4, 5, 6].map((no) => el("button", { type: "button", "aria-label": no + "番の券を選ぶ", onclick: () => { koto(587.3); koto(880, 0.1); peel(no); } }, String(no)));
+    show(head(), el("p", { class: "rule" }, "運試し 一枚だけ選んで"), el("div", { class: "deck silver" }, ...cards), el("p", { class: "sub" }, "同じ動物が三つそろえば大当たり"));
+  }
+  function peel(no) {
+    // 券の中身はリンクと番号で決まる。当たりは約4割
+    const q = rng([n, f, p.get("r") || "", no].join("|"));
+    const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(q() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const win = q() < 0.4, order = shuffle([0, 1, 2, 3, 4, 5]);
+    const cells = win
+      ? shuffle([order[0], order[0], order[0], order[1], order[1], order[2], order[2], order[3], order[4]])
+      : shuffle([order[0], order[0], order[1], order[1], order[2], order[2], order[3], order[4], order[5]]);
+    const [, animal, luck, msg] = SYMBOLS[order[0]];
+    const headline = win ? "大当たり" : "あと少し";
+    const comment = win ? `${animal}が三つそろいました。${luck}が大当たり。${msg}` : "リーチ止まり。来年は自分の手でそろえる一年。小吉です。";
+    const grid = el("div", { class: "grid" }, ...cells.map((k) => el("span", { class: win && k === order[0] ? "match" : "" }, el("img", { src: "img/cards/" + SYMBOLS[k][0] + ".webp", alt: SYMBOLS[k][1] }))));
+    const verdict = el("div", { class: "verdict" }, el("b", {}, headline), el("p", {}, comment));
+    const w = win ? 1 : 30;
     const cover = el("canvas", { "aria-label": "指でこすって削る" });
-    const box = el("div", { class: "scratch" }, el("div", { class: "prize" }, el("small", {}, rank), el("b", {}, name), el("p", {}, msg)), cover);
+    const box = el("div", { class: "scratch silver" }, grid, cover);
     let done = false, down = false, last = null, sound = 0;
     const after = el("div", {});
     const reveal = () => {
       if (done) return; done = true; cover.style.opacity = 0; cover.style.pointerEvents = "none";
-      const share = !demo && f && el("a", { class: "btn line", target: "_blank", rel: "noopener", href: lineUrl(`${f}さん、ありがとう。\n福けずりは「${rank} ${name}」でした。\nあなたもどうぞ。\n${pageUrl()}`) }, "結果をLINEで知らせる");
-      after.replaceChildren(...[others(), share, invite(), sendToo()].filter(Boolean)); fanfare(); celebrate(w < 20 ? 3 : 2);
+      const share = !demo && f && el("a", { class: "btn line", target: "_blank", rel: "noopener", href: lineUrl(`${f}さん、ありがとう。\nスクラッチは「${headline}${win ? " " + luck : ""}」でした。\nあなたもどうぞ。\n${pageUrl()}`) }, "結果をLINEで知らせる");
+      box.classList.add("done"); after.replaceChildren(...[verdict, share, invite(), sendToo()].filter(Boolean)); fanfare(); celebrate(w < 20 ? 3 : 2);
     };
     const all = el("button", { type: "button", onclick: reveal }, "一度にひらく");
     after.append(el("div", { class: "links" }, all));
-    show(head(), el("p", { class: "rule" }, "金箔を指でけずる"), box, after, el("p", { class: "fine" }, "お楽しみ用です。実際の賞品や金銭はもらえません。"), el("div", { class: "tool mini" }, el("img", { src: TYPES.s.img, alt: "" })));
-    const w0 = (cover.width = 600), h0 = (cover.height = 450), g = cover.getContext("2d");
+    show(head(), el("p", { class: "rule" }, "銀を指でけずる"), box, after, el("p", { class: "fine" }, "お楽しみ用です。実際の賞品や金銭はもらえません。"), el("div", { class: "tool mini" }, el("img", { src: TYPES.s.img, alt: "" })));
+    const w0 = (cover.width = 600), h0 = (cover.height = 600), g = cover.getContext("2d");
     const grad = g.createLinearGradient(0, 0, w0, h0);
-    ["#9c7424", "#f3dc92", "#c09433", "#fff3c2", "#b0842a", "#e7ca76"].forEach((c, i) => grad.addColorStop(i / 5, c));
+    ["#7d838c", "#e9edf2", "#a5acb6", "#ffffff", "#8b929c", "#cfd4db"].forEach((c, i) => grad.addColorStop(i / 5, c));
     g.fillStyle = grad; g.fillRect(0, 0, w0, h0);
-    for (let i = 0; i < 2600; i++) { g.fillStyle = Math.random() > 0.5 ? "rgba(255,250,215,.45)" : "rgba(110,75,10,.25)"; g.fillRect(Math.random() * w0, Math.random() * h0, 3, 3); }
-    g.strokeStyle = "rgba(120,82,12,.35)"; g.lineWidth = 2;
+    for (let i = 0; i < 2600; i++) { g.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,.55)" : "rgba(60,65,75,.25)"; g.fillRect(Math.random() * w0, Math.random() * h0, 3, 3); }
+    g.strokeStyle = "rgba(70,76,88,.3)"; g.lineWidth = 2;
     for (let y = 40; y < h0 + 60; y += 34) for (let x = (y / 34) % 2 ? 0 : 40; x < w0 + 40; x += 80) for (const rad of [38, 26, 14]) { g.beginPath(); g.arc(x, y, rad, Math.PI, 0); g.stroke(); }
-    g.fillStyle = "#6e0a14"; g.textAlign = "center"; g.font = '150px "Yuji Syuku", serif'; g.fillText("福", w0 / 2, h0 / 2 + 50);
+    g.fillStyle = "#3c424d"; g.textAlign = "center"; g.font = '70px "Yuji Syuku", serif'; g.fillText("ここをけずる", w0 / 2, h0 / 2 + 24);
     g.globalCompositeOperation = "destination-out"; g.lineWidth = 80; g.lineCap = "round";
     const pos = (e) => { const b = cover.getBoundingClientRect(); return [(e.clientX - b.left) * w0 / b.width, (e.clientY - b.top) * h0 / b.height]; };
     const rub = (e) => {
@@ -330,7 +370,7 @@ function receiver(p, demo = false) {
       foil(2, e.clientX, e.clientY);
       if (Date.now() - sound > 90) { sound = Date.now(); drum(0, 2400, 900, 0.03, 0.05); }
     };
-    const check = () => { const d = g.getImageData(0, 0, w0, h0).data; let c = 0, t = 0; for (let i = 3; i < d.length; i += 64) { t++; if (d[i] === 0) c++; } if (c / t > 0.45) reveal(); };
+    const check = () => { const d = g.getImageData(0, 0, w0, h0).data; let c = 0, t = 0; for (let i = 3; i < d.length; i += 64) { t++; if (d[i] === 0) c++; } if (c / t > 0.55) reveal(); };
     cover.onpointerdown = (e) => { down = true; last = null; cover.setPointerCapture(e.pointerId); rub(e); };
     cover.onpointermove = (e) => { if (down) rub(e); };
     cover.onpointerup = cover.onpointercancel = () => { down = false; check(); };

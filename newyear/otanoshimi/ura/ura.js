@@ -21,6 +21,18 @@ const MISSION = ["元日に水を飲む", "返してないLINEを1件返す", "�
 let eve = Date.now() < OPEN;
 const EVE_WORDS = WORDS.map((w) => ({ "あけおめ！！": "良いお年を！！", "ことよろ！！": "来年よろ！！" })[w] || w);
 const EVE_MISSION = ["年越しそばを食べる", "返してないLINEを1件返す", "親に今年もありがとうと言う", "年内に一度は外の空気を吸う", "部屋の床を見える状態にする", "友達に良いお年をと言う"];
+const CARDS = [
+  ["u1", "N", "風圧MAX犬", "顔のパーツが全部うしろに下がった。"],
+  ["u2", "N", "絶叫（あくび）", "本人はただ眠いだけです。"],
+  ["u3", "N", "限界ほおぶくろ", "まだ入ると思っている。"],
+  ["u8", "N", "無敵の笑顔アルパカ", "悩みがない顔の最高峰。"],
+  ["u6", "R", "圧がすごい鳥", "既読スルーした人を見る目。"],
+  ["u9", "R", "煽りラクダ", "「え、まだ宿題してないの？」"],
+  ["u5", "SR", "液体ねこ", "容器の形に従う生き物。"],
+  ["u4", "SR", "イケメンすぎるゴリラ", "目が合ったら好きになる。"],
+  ["u7", "UR", "悟りカピバラ", "みかんが落ちない。心も落ちない。"],
+];
+let game = "tap";
 const $ = (s) => document.querySelector(s);
 const app = $("#app"), bgm = $("#bgm"), mute = $("#mute");
 const el = (tag, attrs = {}, ...kids) => {
@@ -94,7 +106,7 @@ function maker() {
   const send = el("a", { class: "btn line", target: "_blank", rel: "noopener" }, "LINEで爆アゲを送りつける");
   const refresh = () => {
     draft = name.value;
-    const n = clean(name.value), p = new URLSearchParams({ r: seed }); if (isEve) p.set("e", "1"); if (n) p.set("n", n);
+    const n = clean(name.value), p = new URLSearchParams({ r: seed }); if (game === "pack") p.set("g", "p"); if (isEve) p.set("e", "1"); if (n) p.set("n", n);
     send.href = lineUrl(`${n ? n + "、" : ""}${isEve ? "今年もおつかれ！！\n来年の運試し爆アゲ版を送る（今すぐ引ける・無料・音量注意）" : "あけおめ！！\n爆アゲ年賀を送る（無料・音量注意）"}\n${pageUrl()}#${p}`);
   };
   name.oninput = refresh; refresh();
@@ -103,15 +115,16 @@ function maker() {
     el("h1", {}, "ドパガキ", el("br"), "専用年賀"),
     el("div", { class: "pics" }, img("cat"), img("dog")),
     el("p", {}, "連打で2027年の運を叩き出させろ"),
+    el("div", { class: "when" }, ...[["tap", "連打ガチャ"], ["pack", "やば動物パック開封"]].map(([v, label]) => el("button", { type: "button", "aria-pressed": String(v === game), onclick: () => { game = v; maker(); } }, label))),
     early && el("div", { class: "when" }, ...[[true, "年末の運試し（すぐ引ける）"], [false, "年賀（元日に解禁）"]].map(([v, label]) => el("button", { type: "button", "aria-pressed": String(v === eve), onclick: () => { eve = v; maker(); } }, label))),
     name, send,
-    el("button", { type: "button", class: "btn sub", onclick: () => { history.pushState(null, "", location.href); gate(clean(name.value) || "はるか", "sample", true, isEve); } }, "先に自分で遊ぶ（見本）"),
+    el("button", { type: "button", class: "btn sub", onclick: () => { history.pushState(null, "", location.href); gate(clean(name.value) || "はるか", "sample", true, isEve, game); } }, "先に自分で遊ぶ（見本）"),
     el("p", { class: "small" }, isEve ? "相手は今すぐ開けられます（1月7日まで）" : "相手が開けられるのは1月1日から7日まで"),
     el("p", { class: "small" }, el("a", { href: "../", style: "color:#fff" }, "ふつうの年賀に戻る")),
   );
 }
 
-function gate(n, seed, demo, isEve = false) {
+function gate(n, seed, demo, isEve = false, g = "tap") {
   const who = n ? n + "の" : "あなたの";
   const now = Date.now();
   if (!demo && !TEST && now >= CLOSE) return show(el("h1", {}, "閉店"), el("p", {}, "今年の爆アゲは終了しました"), el("a", { class: "btn", href: "../" }, "トップへ"));
@@ -123,10 +136,10 @@ function gate(n, seed, demo, isEve = false) {
       clock.textContent = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((v) => String(v).padStart(2, "0")).join(":");
       later(left, 1000);
     };
-    show(el("p", {}, "まだ早い！！ 元日0時に解禁"), clock, el("div", { class: "pics" }, img("cat"), img("dog")), el("button", { type: "button", class: "btn", onclick: () => { history.pushState(null, "", location.href); clearAll(); gate("", "sample", true, false); } }, "がまんできないので見本で遊ぶ"));
+    show(el("p", {}, "まだ早い！！ 元日0時に解禁"), clock, el("div", { class: "pics" }, img("cat"), img("dog")), el("button", { type: "button", class: "btn", onclick: () => { history.pushState(null, "", location.href); clearAll(); gate("", "sample", true, false, g); } }, "がまんできないので見本で遊ぶ"));
     return left();
   }
-  const start = (quiet) => { calm = quiet || still; bgm.currentTime = 0; bgm.volume = 0.8; bgm.play().catch(() => {}); mute.hidden = false; play(n, seed, demo, isEve); };
+  const start = (quiet) => { calm = quiet || still; bgm.currentTime = 0; bgm.volume = 0.8; bgm.play().catch(() => {}); mute.hidden = false; (g === "pack" ? openPack : play)(n, seed, demo, isEve); };
   show(
     el("h1", {}, who, el("br"), isEve ? "来年の運試し" : "運を叩き出せ"),
     el("div", { class: "pics" }, img("daruma"), img("mochi")),
@@ -134,6 +147,27 @@ function gate(n, seed, demo, isEve = false) {
     el("button", { type: "button", class: "btn", onclick: () => start(false) }, "全開で開ける"),
     el("button", { type: "button", class: "btn sub", onclick: () => start(true) }, "光と揺れをひかえて開ける"),
   );
+}
+
+function openPack(n, seed, demo, isEve) {
+  const box = el("div", {});
+  show(el("h1", {}, "開けろ！！"), box);
+  Pack.start(box, {
+    cards: CARDS, base: "cards/", seed: n + "|" + seed, names: ["爆笑パック", "圧パック", "虚無パック"],
+    alive: (node) => node.isConnected,
+    sfx: (k) => {
+      if (k === "tear") { beep(120, 0.5, "sawtooth", 0.12, 1400); shake(); }
+      else if (k === "UR") { document.body.classList.add("hype"); float("cutin", "UR降臨！！！", 0, innerHeight * 0.34); beep(80, 1.2, "sawtooth", 0.14, 1600); }
+      else if (k === "SR") { float("cutin", "激アツ！！", 0, innerHeight * 0.34); beep(300, 0.6, "square", 0.1, 1500); }
+      else beep(k === "R" ? 900 : 500, 0.1, "square", 0.08, k === "R" ? 1500 : 700);
+    },
+    party: (level) => { flash("#fff200"); shake(); for (let i = 0; i < level * 2; i++) later(() => burst(innerWidth * Math.random(), innerHeight * 0.3, 50), i * 180); },
+    done: (best) => [
+      !demo && el("a", { class: "btn line", target: "_blank", rel: "noopener", href: lineUrl(`やば動物パックで「${best.rarity} ${best.name}」引いたんだがwww\nお前も引け\n${pageUrl()}`) }, "結果を送り返して自慢する"),
+      el("button", { type: "button", class: "btn", onclick: () => { eve = isEve; game = "pack"; stopAll(); history.pushState(null, "", location.pathname + location.search); route(); } }, demo ? "これを送りつける" : "別のやつに送りつける"),
+      el("p", { class: "small" }, "ネタカードです。賞品や金銭はもらえません。"),
+    ].filter(Boolean),
+  });
 }
 
 function play(n, seed, demo, isEve) {
@@ -225,7 +259,7 @@ function clearAll() { timers.forEach(clearTimeout); timers = []; parts = []; $("
 function route() {
   clearAll();
   const p = new URLSearchParams(location.hash.slice(1));
-  p.get("r") ? gate(clean(p.get("n")), p.get("r"), false, p.get("e") === "1") : maker();
+  p.get("r") ? gate(clean(p.get("n")), p.get("r"), false, p.get("e") === "1", p.get("g") === "p" ? "pack" : "tap") : maker();
 }
 addEventListener("popstate", route);
 addEventListener("hashchange", route);
