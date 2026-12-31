@@ -3,34 +3,42 @@
 // 公開期間（日本時間）。変えるときはここだけ。
 const OPEN = Date.parse("2027-01-01T00:00:00+09:00");
 const CLOSE = Date.parse("2027-01-08T00:00:00+09:00"); // 1月7日（松の内）まで
-const VIDEO = "img/open.mp4";
 const TEST = new URLSearchParams(location.search).has("test");
 
 const TYPES = {
-  o: { icon: "⛩️", name: "おみくじ", verb: "おみくじを引く" },
-  u: { icon: "🔮", name: "2027年占い", verb: "運勢を見る" },
-  s: { icon: "✨", name: "福スクラッチ", verb: "スクラッチを削る" },
+  o: { name: "おみくじ", img: "img/o.webp", act: "おみくじを引く" },
+  u: { name: "新年の運勢", img: "img/u.webp", act: "運勢をひらく" },
+  s: { name: "福けずり", img: "img/s.webp", act: "" },
 };
 const RANKS = [["大大吉", 8], ["大吉", 34], ["中吉", 24], ["小吉", 16], ["吉", 14], ["末吉", 4]];
+const POEMS = {
+  大大吉: "初日さす　ひらく扉の　その先に　思いを超える　福の来たれり",
+  大吉: "梅の香の　ほころぶ朝に　願いごと　笑う門より　かなひ始めん",
+  中吉: "こつこつと　積みし日々こそ　若松の　枝を伸ばして　花となるらん",
+  小吉: "さりげなき　ひと言そえる　優しさに　小さき福の　重なりてゆく",
+  吉: "風凪ぎて　水面に映る　富士のごと　心しづかに　年を歩まん",
+  末吉: "冬をへて　遅れて咲ける　花ほどに　香り深しと　待つぞ楽しき",
+};
 const WORDS = {
-  大大吉: "最高の一年の幕開け！思いきって踏み出すほど、福が追いかけてきます。",
+  大大吉: "最高の一年の幕開けです。思いきって踏み出すほど、福が追いかけてきます。",
   大吉: "願いがぐんと近づく年。笑顔でいる人のところに、福はやって来ます。",
-  中吉: "こつこつ続けたことが花ひらく年。あせらず、自分の歩幅で。",
+  中吉: "続けてきたことが花ひらく年。あせらず、自分の歩幅で。",
   小吉: "小さな「うれしい」がたくさん見つかる年。まわりへの一言が運を呼びます。",
   吉: "穏やかで、あたたかい一年。大切な人との時間が力になります。",
-  末吉: "後半にかけて運気が上昇。今まいた種が、秋にしっかり実ります。",
+  末吉: "後半にかけて運気が上がります。今まいた種が、秋にしっかり実ります。",
 };
 const WISH = ["思ったより早く叶う", "人の助けで叶う", "あきらめなければ叶う", "言葉にすると叶う", "楽しむほど叶う"];
-const LOVE = ["素直な一言が距離を縮める", "いつもの人の良さに気づく", "笑い合える時間が増える", "連絡してみると吉", "新しい出会いの予感"];
-const WORK = ["任されることが増える", "得意が認められる", "早めの準備が実を結ぶ", "相談すると道が開く", "新しい挑戦が当たる"];
+const LOVE = ["素直なひと言が距離を縮める", "身近な人の良さに気づく", "笑い合える時間が増える", "自分から連絡すると吉", "新しい出会いの予感"];
+const WORK = ["任されることが増える", "得意が認められる", "早めの準備が実を結ぶ", "相談すると道がひらく", "新しい挑戦が当たる"];
 const COLOR = ["金色", "桜色", "紅色", "若草色", "空色", "藤色", "白", "山吹色"];
-const ITEM = ["丸いキーホルダー", "新しいハンカチ", "温かいお茶", "手書きのメモ", "肉球グッズ", "お気に入りの靴下", "小さな鏡", "みかん"];
+const ITEM = ["丸いキーホルダー", "新しいハンカチ", "温かいお茶", "手書きのメモ", "肉球の小物", "お気に入りの靴下", "小さな鏡", "みかん"];
+const KIND = ["初日の出", "宝船", "若竹", "紅梅", "鶴", "福まねき猫"];
 const PRIZE = [
-  ["🏆", "特等 福の神", "今年の運を総取り！何をしても追い風です。", 6],
-  ["💰", "一等 金運", "思いがけない「お得」が舞い込む予感。", 18],
-  ["💗", "二等 ご縁", "すてきなご縁がつながる一年。", 22],
-  ["🌸", "三等 笑顔", "笑った数だけ幸せが増えます。", 26],
-  ["🍀", "福引き 健康", "元気いっぱいで過ごせる一年。", 28],
+  ["特賞", "福の神", "今年の運を総取り。何をしても追い風です。", 6],
+  ["一等", "金運", "思いがけない「お得」が舞い込む予感。", 18],
+  ["二等", "良縁", "すてきなご縁がつながる一年。", 22],
+  ["三等", "笑門", "笑った数だけ、幸せが増えます。", 26],
+  ["福賞", "健やか", "元気いっぱいで過ごせる一年。", 28],
 ];
 
 const $ = (s) => document.querySelector(s);
@@ -38,12 +46,17 @@ const app = $("#app");
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) k.startsWith("on") ? n.addEventListener(k.slice(2), v) : n.setAttribute(k, v);
-  n.append(...kids.filter((k) => k !== null && k !== false));
+  n.append(...kids.filter((k) => k !== null && k !== false && k !== undefined));
   return n;
 };
 const show = (...kids) => { app.replaceChildren(...kids.filter(Boolean)); scrollTo(0, 0); };
-const pets = () => el("img", { class: "pets", src: "img/pets.webp", alt: "トイプードルの子犬と子猫", onerror: (e) => e.target.remove() });
 const cleanName = (s) => String(s || "").replace(/[\u0000-\u001f\u007f\u202a-\u202e]/g, "").trim().slice(0, 12);
+const store = {
+  get: (k) => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* 保存できない端末では何もしない */ } },
+};
+const lineUrl = (text) => "https://line.me/R/share?text=" + encodeURIComponent(text);
+const pageUrl = () => location.origin + location.pathname + (TEST ? "?test=1" : "");
 
 // 同じリンクは何度開いても同じ結果になる乱数
 function rng(seed) {
@@ -59,53 +72,78 @@ function rng(seed) {
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 const weighted = (r, a, w) => { let x = r() * a.reduce((s, i) => s + w(i), 0); return a.find((i) => (x -= w(i)) < 0) || a[0]; };
 
-// ---------- 花火と紙吹雪 ----------
+// 画面を切り替えたら、予約した演出は止める
+let timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const stopTimers = () => { timers.forEach(clearTimeout); timers = []; };
+
+// ---------- 金箔と花火 ----------
 const cv = $("#fx"), cx = cv.getContext("2d");
-let parts = [], running = false;
+let parts = [], running = false, W = 0, H = 0;
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-function size() { cv.width = innerWidth; cv.height = innerHeight; }
+function size() { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
 addEventListener("resize", size); size();
 function add(p) { if (!still) { parts.push(p); if (!running) { running = true; requestAnimationFrame(tick); } } }
-function confetti(n) {
-  const c = ["#ffd966", "#fff3c4", "#e8384f", "#ffb7c5", "#d4a017"];
-  for (let i = 0; i < n; i++) add({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.6, vx: Math.random() * 2 - 1, vy: 2 + Math.random() * 3, g: 0.01, life: 320, s: 5 + Math.random() * 7, a: Math.random() * 7, c: c[i % c.length], k: 0 });
+function foil(n, x, y) {
+  for (let i = 0; i < n; i++) {
+    const burst = x !== undefined;
+    add({ k: 0, x: burst ? x : Math.random() * W, y: burst ? y : -20 - Math.random() * H * 0.7, vx: (Math.random() - 0.5) * (burst ? 7 : 1), vy: burst ? (Math.random() - 0.7) * 6 : 1 + Math.random() * 2, g: burst ? 0.18 : 0.008, life: burst ? 50 : 380, s: 3 + Math.random() * (burst ? 5 : 8), a: Math.random() * 7, w: 0.04 + Math.random() * 0.1 });
+  }
 }
 function firework(x, y) {
-  const c = ["#ffd966", "#ff7b8a", "#fff", "#9fe8ff", "#ffb347"][Math.floor(Math.random() * 5)];
-  for (let i = 0; i < 70; i++) { const a = (i / 70) * Math.PI * 2, v = 2 + Math.random() * 4; add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.05, life: 55 + Math.random() * 25, s: 2.6, c, k: 1 }); }
+  const hue = [44, 36, 352, 48, 330][Math.floor(Math.random() * 5)];
+  for (let i = 0; i < 110; i++) {
+    const a = Math.random() * Math.PI * 2, v = i % 3 ? 4.5 + Math.random() * 0.8 : Math.random() * 3.5;
+    add({ k: 1, x, y, px: x, py: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.045, life: 60 + Math.random() * 35, s: 1.8, hue });
+  }
 }
 function tick() {
-  cx.clearRect(0, 0, cv.width, cv.height);
-  parts = parts.filter((p) => p.life-- > 0 && p.y < cv.height + 30);
+  cx.clearRect(0, 0, W, H);
+  parts = parts.filter((p) => p.life-- > 0 && p.y < H + 30);
   for (const p of parts) {
+    p.px = p.x - p.vx * 4; p.py = p.y - p.vy * 4;
     p.x += p.vx; p.y += p.vy; p.vy += p.g;
-    cx.fillStyle = p.c; cx.globalAlpha = Math.min(1, p.life / 30);
-    if (p.k) { p.vx *= 0.97; p.vy *= 0.97; cx.beginPath(); cx.arc(p.x, p.y, p.s, 0, 7); cx.fill(); }
-    else { p.a += 0.08; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2 * Math.abs(Math.cos(p.a * 2)) + 1); cx.restore(); }
+    cx.globalAlpha = Math.min(1, p.life / 40);
+    if (p.k) {
+      p.vx *= 0.96; p.vy *= 0.96;
+      cx.strokeStyle = `hsl(${p.hue} 100% ${p.life % 7 < 2 ? 92 : 68}%)`; cx.lineWidth = p.s;
+      cx.beginPath(); cx.moveTo(p.px, p.py); cx.lineTo(p.x, p.y); cx.stroke();
+    } else {
+      p.a += p.w; const t = Math.cos(p.a * 1.7);
+      cx.fillStyle = `hsl(43 ${70 + 20 * t}% ${58 + 30 * t}%)`;
+      cx.save(); cx.translate(p.x + Math.sin(p.a) * 6, p.y); cx.rotate(p.a * 0.6); cx.fillRect(-p.s / 2, -p.s / 2 * t, p.s, p.s * t + 0.8); cx.restore();
+    }
   }
   cx.globalAlpha = 1;
   parts.length ? requestAnimationFrame(tick) : (running = false);
 }
 function celebrate(level) {
-  confetti(level > 1 ? 180 : 90);
-  for (let i = 0; i < level * 3; i++) setTimeout(() => firework(cv.width * (0.15 + Math.random() * 0.7), cv.height * (0.12 + Math.random() * 0.4)), i * 380);
+  foil(level > 1 ? 170 : 80);
+  for (let i = 0; i < level * 2; i++) later(() => { firework(W * (0.15 + Math.random() * 0.7), H * (0.1 + Math.random() * 0.3)); boom(); }, 200 + i * 520);
 }
 
-// ---------- 音（お琴ふうの短い旋律） ----------
+// ---------- 音（琴・太鼓・鈴を合成） ----------
 let ac;
-function chime(notes, step = 0.12) {
-  try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    ac.resume();
-    notes.forEach((f, i) => {
-      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * step;
-      o.type = "triangle"; o.frequency.value = f;
-      g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
-      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.75);
-    });
-  } catch (e) { /* 音が出せない端末では無音 */ }
+function audio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { ac = null; } return ac; }
+function koto(f, at = 0, vol = 0.32) {
+  if (!audio()) return;
+  const rate = ac.sampleRate, n = Math.round(rate / f), buf = ac.createBuffer(1, rate * 1.6, rate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = i < n ? Math.random() * 2 - 1 : 0.498 * (d[i - n] + d[i - n + 1]);
+  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; g.gain.value = vol; s.connect(g).connect(ac.destination); s.start(ac.currentTime + at);
 }
-const FANFARE = [587, 659, 784, 880, 1175, 1319, 1568];
+function drum(at, from, to, len, vol) {
+  if (!audio()) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at;
+  o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len);
+}
+const boom = () => drum(0, 90, 38, 0.5, 0.25);
+const rattle = (at) => { for (let i = 0; i < 4; i++) drum(at + i * 0.045, 1500 - i * 130, 500, 0.04, 0.12); };
+const bgm = $("#bgm"), sound = $("#sound");
+function music() { bgm.volume = 0.7; bgm.currentTime = 0; bgm.play().catch(() => {}); sound.hidden = false; }
+sound.onclick = () => { bgm.muted = !bgm.muted; sound.textContent = bgm.muted ? "音を出す" : "音を消す"; };
+function fanfare() { drum(0, 160, 55, 0.6, 0.6); if (!bgm.paused) return; [293.7, 392, 440, 587.3, 659.3, 784, 880, 1174.7].forEach((f, i) => koto(f, 0.12 + i * 0.09)); }
 
 // ---------- 開封ムービー ----------
 function movie(done) {
@@ -113,151 +151,175 @@ function movie(done) {
   let ended = false;
   const finish = () => { if (ended) return; ended = true; clearTimeout(guard); v.pause(); box.hidden = true; done(); };
   const guard = setTimeout(() => { if (v.currentTime === 0) finish(); }, 6000);
+  stopMovie = () => { ended = true; clearTimeout(guard); v.pause(); box.hidden = true; };
   v.onended = finish; v.onerror = finish; $("#skip").onclick = finish;
   box.hidden = false;
-  v.src = VIDEO;
-  v.play().catch(() => { v.muted = true; v.play().catch(finish); });
+  v.src = "img/open.mp4";
+  v.muted = true;
+  v.play().catch(finish);
+}
+let stopMovie = () => {};
+
+// ---------- 贈る画面 ----------
+let chosen = "o", draft = "";
+function maker() {
+  const seed = Math.random().toString(36).slice(2, 8);
+  const to = el("input", { class: "field", maxlength: "12", placeholder: "相手の下の名前（なくても送れます）", "aria-label": "相手の下の名前", autocomplete: "off" });
+  const from = el("input", { class: "field", maxlength: "12", placeholder: "あなたの下の名前", "aria-label": "あなたの下の名前", autocomplete: "off" });
+  to.value = draft;
+  from.value = store.get("hm_from");
+  from.hidden = !from.value;
+  const names = () => [cleanName(to.value), cleanName(from.value)];
+  const message = () => {
+    const [n, f] = names();
+    const p = new URLSearchParams({ t: chosen, r: seed });
+    if (n) p.set("n", n);
+    if (f) p.set("f", f);
+    return `${n ? n + "さんへ\n" : ""}あけましておめでとう。\n【${TYPES[chosen].name}】を贈ります。開けてみてね（無料）。${f ? "\n" + f + "より" : ""}\n${pageUrl()}#${p}`;
+  };
+  const send = el("a", { class: "btn line", target: "_blank", rel: "noopener", onclick: () => { store.set("hm_from", names()[1]); fanfare(); foil(70); } }, "LINEで無料で贈る");
+  const refresh = () => send.setAttribute("href", lineUrl(message()));
+  const tiles = Object.entries(TYPES).map(([k, t]) => el("button", { type: "button", "data-k": k, "aria-pressed": k === chosen, onclick: () => {
+    chosen = k; tiles.forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === k)); koto(k === "o" ? 587.3 : k === "u" ? 659.3 : 784); refresh();
+  } }, el("img", { src: t.img, alt: "" }), t.name));
+  to.oninput = from.oninput = () => { draft = to.value; store.set("hm_from", cleanName(from.value)); refresh(); };
+  refresh();
+  const video = el("video", { src: "img/open.mp4#t=2", poster: "img/poster.jpg", muted: "", loop: "", playsinline: "", autoplay: "" });
+  video.muted = true;
+  const copy = el("button", { type: "button", onclick: async () => { try { await navigator.clipboard.writeText(message()); copy.textContent = "コピーしました"; } catch (e) { prompt("長押しでコピーしてください", message()); } } }, "文章をコピー");
+  const addFrom = el("button", { type: "button", onclick: () => { from.hidden = false; addFrom.hidden = true; from.focus(); } }, "自分の名前を添える");
+  addFrom.hidden = !from.hidden;
+  show(
+    el("header", {}, el("p", { class: "badge" }, "無料で送れる・登録不要"), el("h1", { class: "foil" }, "迎春の贈りもの"), el("p", { class: "sub" }, "今年の新年のあいさつは、遊べる贈りもので")),
+    el("button", { type: "button", class: "stage", onclick: () => sample(names()) }, video, el("span", {}, "見本を見る（受け取る人の画面）")),
+    el("div", {},
+      el("p", { class: "rule" }, "新年のあいさつをしよう"), el("div", { class: "tiles" }, ...tiles),
+      to, from, send,
+      el("p", { class: "cheer" }, "ひさしぶりの人にも、いつもの人にも。\n無料で、ひと押しで届きます。"),
+      el("div", { class: "links" }, addFrom, copy),
+      el("p", { class: "fine" }, "相手が開けられるのは 1月1日から7日まで。名前は送るリンクの中にだけ入り、当サイトには保存されません。")),
+    el("div", { class: "links" }, el("a", { href: "/newyear/" }, "お正月スタンプ特集へ")),
+  );
+  video.play().catch(() => {});
 }
 
-// ---------- 作る画面 ----------
-function maker() {
-  let type = "o";
-  const btns = Object.entries(TYPES).map(([k, t]) => el("button", { type: "button", "aria-pressed": k === type, onclick: () => { type = k; btns.forEach((b, i) => b.setAttribute("aria-pressed", Object.keys(TYPES)[i] === k)); out.hidden = true; } }, el("span", {}, t.icon), t.name));
-  const to = el("input", { id: "to", maxlength: "12", placeholder: "例：はるか", autocomplete: "off" });
-  const from = el("input", { id: "from", maxlength: "12", placeholder: "例：ゆうき", autocomplete: "off" });
-  const err = el("p", { class: "err", role: "alert" });
-  const out = el("div", { hidden: "" });
-  const make = () => {
-    const t = cleanName(to.value), f = cleanName(from.value);
-    if (!t && !f) { err.textContent = "どちらかの名前を入れてください"; return; }
-    err.textContent = "";
-    const p = new URLSearchParams({ t: type, r: Math.random().toString(36).slice(2, 8) });
-    if (t) p.set("n", t);
-    if (f) p.set("f", f);
-    const url = location.origin + location.pathname + (TEST ? "?test=1" : "") + "#" + p;
-    const text = `🎍お正月のお届けもの🎍\n${t ? t + "さんへ\n" : ""}${f ? f + "より\n" : ""}【${TYPES[type].name}】をタップして開けてね✨\n${url}`;
-    const copy = el("button", { type: "button", class: "btn sub", onclick: async () => { try { await navigator.clipboard.writeText(text); copy.textContent = "コピーしました ✓"; } catch (e) { prompt("長押しでコピーしてください", text); } } }, "メッセージをコピー");
-    out.replaceChildren(
-      el("a", { class: "btn line pulse", href: "https://line.me/R/share?text=" + encodeURIComponent(text), target: "_blank", rel: "noopener" }, "LINEで送る"),
-      copy,
-      el("a", { class: "btn sub", href: url, target: "_blank" }, "どう見えるか確認する"),
-    );
-    out.hidden = false;
-    celebrate(1); chime(FANFARE);
-    out.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  };
-  to.oninput = from.oninput = () => { out.hidden = true; };
-  show(
-    el("h1", {}, "お正月", el("br"), "スペシャル"),
-    el("p", { class: "lead" }, "下の名前を入れて、LINEで福を届けよう"),
-    pets(),
-    el("div", { class: "card" },
-      el("h2", {}, "① 何を送る？"),
-      el("div", { class: "types" }, ...btns),
-      el("h2", {}, "② 名前を入れる"),
-      el("label", { for: "to" }, "相手の下の名前 ", el("small", {}, "（片方だけでもOK）")), to,
-      el("label", { for: "from" }, "あなたの下の名前"), from,
-      err,
-      el("button", { type: "button", class: "btn", onclick: make }, "③ お届けものを作る"),
-      out,
-      el("p", { class: "note" }, "開けられるのは2027年1月1日〜1月7日。名前は送るリンクの中にだけ入り、当サイトには保存されません。"),
-    ),
-    el("p", { class: "foot" }, el("a", { href: "/newyear/" }, "お正月スタンプ特集を見る ›")),
-  );
+// ---------- 見本 ----------
+function sample([n, f]) {
+  history.pushState({ demo: true }, "", location.href);
+  const bar = el("div", { id: "sample" }, "これは見本です（本番の結果は別）", el("button", { type: "button", onclick: () => history.back() }, "戻る"));
+  document.body.append(bar);
+  receiver(new URLSearchParams({ t: chosen, n: n || "はるか", f: f || "ゆうき", r: "sample" }), true);
 }
 
 // ---------- 受け取る画面 ----------
-function receiver(p) {
+function receiver(p, demo = false) {
   const type = TYPES[p.get("t")] ? p.get("t") : "o";
   const n = cleanName(p.get("n")), f = cleanName(p.get("f"));
   const r = rng([type, n, f, p.get("r") || ""].join("|"));
   const who = n ? n + "さん" : "あなた";
-  const again = () => el("button", { type: "button", class: "btn", onclick: () => { history.pushState(null, "", location.pathname + location.search); route(); } }, "わたしも誰かに送る 🎁");
-  const head = [n && el("h1", {}, n + "さんへ"), !n && el("h1", {}, "あけまして", el("br"), "おめでとう"), f && el("p", { class: "lead" }, f + "さんから お届けものです")];
+  const head = () => el("header", {}, el("h1", { class: "foil name" }, n ? n + "さんへ" : "謹賀新年"), el("p", { class: "sub" }, f ? f + "さんからの贈りものです" : "新年の贈りものです"));
+  const sendToo = () => el("button", { type: "button", class: "btn", onclick: () => { chosen = type; history.pushState(null, "", location.pathname + location.search); route(); } }, demo ? "この贈りものを無料で送る" : f ? "お返しを無料で贈る" : "わたしも無料で贈る");
+  const invite = () => el("p", { class: "cheer" }, demo ? "大切な人に、新年のあいさつをしませんか。" : "あなたも、新年のあいさつをしよう。");
 
   const now = Date.now();
-  if (!TEST && now >= CLOSE) return show(...head, pets(), el("div", { class: "card" }, el("h2", {}, "今年のお正月企画は終了しました"), el("p", {}, "開けられるのは1月7日まででした。また来年お楽しみに！"), el("a", { class: "btn", href: "/newyear/" }, "お正月特集を見る")));
-  if (!TEST && now < OPEN) {
-    const clock = el("p", { class: "rank", style: "font-size:2.4rem" });
+  if (!demo && !TEST && now >= CLOSE) return show(head(), el("div", { class: "paper" }, el("h2", {}, "今年の受付は終了しました"), el("p", {}, "開けられるのは1月7日まででした。また来年お楽しみに。")), el("a", { class: "btn", href: "/newyear/" }, "お正月特集を見る"));
+  if (!demo && !TEST && now < OPEN) {
+    const clock = el("p", { class: "kuji small" });
     const left = () => {
       const s = Math.ceil((OPEN - Date.now()) / 1000);
       if (s <= 0) return route();
-      clock.textContent = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((v) => String(v).padStart(2, "0")).join(":");
-      timer = setTimeout(left, 1000);
+      const d = Math.floor(s / 86400);
+      clock.textContent = (d ? d + "日 " : "") + [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].map((v) => String(v).padStart(2, "0")).join(":");
+      later(left, 1000);
     };
-    show(...head, pets(), el("div", { class: "card" }, el("h2", {}, "🔒 元日まで開けられません"), clock, el("p", {}, "1月1日 0:00 になったら開きます。お楽しみに！")));
+    show(head(), gift(null), el("div", { class: "paper" }, el("h2", {}, "元日の0時にひらきます"), clock), el("button", { type: "button", class: "btn ghost", onclick: () => { chosen = type; sample(["", ""]); } }, "それまで見本で楽しむ"));
     return left();
   }
 
-  const open = el("button", { type: "button", class: "btn pulse", onclick: () => { chime([784, 1047]); movie(play); } }, "🎍 タップして開ける");
-  show(...head, pets(), el("div", { class: "card" }, el("h2", {}, TYPES[type].icon + " " + TYPES[type].name), el("p", {}, "音が出ます。マナーモードの確認をどうぞ。"), open));
+  show(head(), gift(() => movie(play)), el("p", { class: "sub" }, "包みに触れてひらく（音が出ます）"));
 
-  function result(level, ...body) {
-    show(...head, el("div", { class: "card pop" }, ...body), pets(), el("div", {}, again()), el("p", { class: "foot" }, el("a", { href: "/newyear/" }, "お正月スタンプ特集を見る ›")));
-    celebrate(level); chime(FANFARE);
+  function gift(onopen) {
+    const g = el("button", { type: "button", class: "gift", "aria-label": "贈りものをひらく" }, el("img", { src: "img/noshi.webp", alt: "" }), el("span", { class: "omote" }, "迎春"), el("span", { class: "atena" }, TYPES[type].name));
+    if (onopen) g.onclick = () => {
+      g.onclick = null; g.classList.add("opening"); music(); drum(0, 160, 55, 0.6, 0.5);
+      const b = g.getBoundingClientRect(); foil(90, b.left + b.width / 2, b.top + b.height / 2);
+      later(onopen, 850);
+    };
+    return g;
+  }
+  function result(level, main, text) {
+    const share = !demo && f && el("a", { class: "btn line", target: "_blank", rel: "noopener", href: lineUrl(`${f}さん、ありがとう。\n${TYPES[type].name}の結果は「${text}」でした。\nあなたもどうぞ。\n${pageUrl()}`) }, "結果をLINEで知らせる");
+    show(head(), main, el("div", {}, share, invite(), sendToo(), el("div", { class: "links" }, el("a", { href: "/newyear/" }, "お正月スタンプ特集へ"))));
+    fanfare(); celebrate(level);
   }
   function play() {
-    celebrate(1);
+    foil(60);
     if (type === "o") omikuji(); else if (type === "u") uranai(); else scratch();
   }
+  function ritual(title, cls, ms, sound, done) {
+    const tool = el("div", { class: "tool" }, el("img", { src: TYPES[type].img, alt: "" }));
+    const go = el("button", { type: "button", class: "btn", onclick: () => { go.disabled = true; go.style.visibility = "hidden"; tool.classList.add(cls); sound(); later(done, ms); } }, TYPES[type].act);
+    show(head(), el("p", { class: "rule" }, title), tool, go);
+  }
   function omikuji() {
-    const tube = el("div", { class: "tube" }, "おみくじ");
-    const go = el("button", { type: "button", class: "btn pulse", onclick: () => {
-      go.disabled = true; go.textContent = "ガラガラ…"; tube.classList.add("shake");
-      chime([220, 247, 220, 247, 220, 247, 220, 247], 0.2);
-      setTimeout(() => { tube.classList.remove("shake"); tube.classList.add("out"); }, 1800);
-      setTimeout(() => {
-        const [rank] = weighted(r, RANKS, (x) => x[1]);
-        result(rank.startsWith("大") ? 3 : 2,
-          el("h2", {}, who + "の2027年"), el("p", { class: "rank big" }, rank), el("p", {}, WORDS[rank]),
-          el("dl", {}, el("dt", {}, "願い事"), el("dd", {}, pick(r, WISH)), el("dt", {}, "恋愛"), el("dd", {}, pick(r, LOVE)), el("dt", {}, "仕事・学び"), el("dd", {}, pick(r, WORK)), el("dt", {}, "福の色"), el("dd", {}, pick(r, COLOR))));
-      }, 2700);
-    } }, TYPES.o.verb);
-    show(...head, el("div", { class: "card" }, el("h2", {}, "心の中で願い事をしてね"), tube, el("p", { style: "height:30px" }), go));
+    ritual("願いを思い浮かべて", "shake", 2600, () => { for (let i = 0; i < 9; i++) rattle(i * 0.27); }, () => {
+      const [rank] = weighted(r, RANKS, (x) => x[1]);
+      result(rank.startsWith("大") ? 3 : 2, el("div", { class: "paper" },
+        el("h2", {}, who + "の丁未おみくじ"), el("div", { class: "seal" }, "花桃", el("br"), "之印"),
+        el("p", { class: "kuji" }, rank), el("p", { class: "poem" }, POEMS[rank].split("　").map((s, i) => s + (i === 2 ? "\n" : "　")).join("").trim()),
+        el("dl", {}, el("dt", {}, "運勢"), el("dd", {}, WORDS[rank]), el("dt", {}, "願い事"), el("dd", {}, pick(r, WISH)), el("dt", {}, "恋愛"), el("dd", {}, pick(r, LOVE)), el("dt", {}, "仕事学業"), el("dd", {}, pick(r, WORK)), el("dt", {}, "福の色"), el("dd", {}, pick(r, COLOR)))), rank);
+    });
   }
   function uranai() {
-    const stars = () => { const s = weighted(r, [3, 4, 5], (v) => (v === 3 ? 2 : v === 4 ? 4 : 4)); return el("dd", { class: "star" }, "★".repeat(s) + "☆".repeat(5 - s)); };
-    const type2 = pick(r, ["ひらめきの福ねこ", "みんなを照らす初日の出", "こつこつ実る稲穂", "しなやかな若竹", "幸せを運ぶ宝船", "凛と咲く梅の花"]);
-    const month = 1 + Math.floor(r() * 12);
-    const body = [el("h2", {}, who + "の2027年は"), el("p", { class: "rank big", style: "font-size:1.9rem" }, type2 + "タイプ"),
-      el("dl", {}, el("dt", {}, "総合運"), stars(), el("dt", {}, "金運"), stars(), el("dt", {}, "恋愛運"), stars(), el("dt", {}, "健康運"), stars(), el("dt", {}, "仕事運"), stars(),
-        el("dt", {}, "開運の月"), el("dd", {}, month + "月"), el("dt", {}, "福の色"), el("dd", {}, pick(r, COLOR)), el("dt", {}, "福アイテム"), el("dd", {}, pick(r, ITEM)), el("dt", {}, "ひとこと"), el("dd", {}, pick(r, LOVE))),
-      el("p", { class: "note" }, "※お正月のお楽しみ占いです")];
-    const wait = el("p", { class: "rank" }, "🔮");
-    show(...head, el("div", { class: "card" }, el("h2", {}, who + "の運勢を占っています…"), wait));
-    wait.classList.add("pulse");
-    chime([523, 659, 784, 1047, 784, 1047, 1319], 0.3);
-    setTimeout(() => result(3, ...body), 2600);
+    ritual("扇をひらいて運勢をみる", "spin", 2800, () => [392, 440, 523.3, 587.3, 659.3, 784, 880, 1046.5, 1174.7].forEach((v, i) => koto(v, i * 0.28, 0.25)), () => {
+      const kind = pick(r, KIND);
+      const bar = (label) => { const v = 60 + Math.floor(r() * 41); return [el("dt", {}, label), el("dd", { class: "gauge", "aria-label": v + "点" }, el("i", { style: "width:" + v + "%" }))]; };
+      result(3, el("div", { class: "paper" },
+        el("h2", {}, who + "の2027年は"), el("p", { class: "kuji small" }, kind + "の相"),
+        el("dl", {}, ...bar("総合運"), ...bar("金運"), ...bar("恋愛運"), ...bar("健康運"), ...bar("仕事運"),
+          el("dt", {}, "開運の月"), el("dd", {}, 1 + Math.floor(r() * 12) + "月"), el("dt", {}, "福の色"), el("dd", {}, pick(r, COLOR)), el("dt", {}, "福の品"), el("dd", {}, pick(r, ITEM)), el("dt", {}, "ひと言"), el("dd", {}, pick(r, LOVE))),
+        el("p", { class: "fine" }, "お正月のお楽しみ占いです")), kind + "の相");
+    });
   }
   function scratch() {
-    const [icon, name, msg, w] = weighted(r, PRIZE, (x) => x[3]);
+    const [rank, name, msg, w] = weighted(r, PRIZE, (x) => x[3]);
     const cover = el("canvas", { "aria-label": "指でこすって削る" });
-    const box = el("div", { class: "scratch" }, el("div", { class: "prize" }, el("i", {}, icon), el("b", {}, name), el("p", {}, msg)), cover);
-    let done = false, down = false, last = null;
+    const box = el("div", { class: "scratch" }, el("div", { class: "prize" }, el("small", {}, rank), el("b", {}, name), el("p", {}, msg)), cover);
+    let done = false, down = false, last = null, sound = 0;
+    const after = el("div", {});
     const reveal = () => {
-      if (done) return; done = true; cover.style.opacity = 0; cover.style.pointerEvents = "none"; skip.remove();
-      box.after(again()); celebrate(w < 20 ? 3 : 2); chime(FANFARE);
+      if (done) return; done = true; cover.style.opacity = 0; cover.style.pointerEvents = "none";
+      const share = !demo && f && el("a", { class: "btn line", target: "_blank", rel: "noopener", href: lineUrl(`${f}さん、ありがとう。\n福けずりは「${rank} ${name}」でした。\nあなたもどうぞ。\n${pageUrl()}`) }, "結果をLINEで知らせる");
+      after.replaceChildren(...[share, invite(), sendToo()].filter(Boolean)); fanfare(); celebrate(w < 20 ? 3 : 2);
     };
-    const skip = el("button", { type: "button", class: "btn sub", onclick: reveal }, "一気に削る");
-    show(...head, el("div", { class: "card" }, el("h2", {}, who + "の福を指で削ってね"), box, skip, el("p", { class: "note" }, "※お楽しみ用です。実際の賞品や金銭はもらえません。")), pets());
-    const W = (cover.width = 400), H = (cover.height = 300), g = cover.getContext("2d");
-    const grad = g.createLinearGradient(0, 0, W, H);
-    ["#b8860b", "#ffe9a0", "#c99a1c", "#fff3c4", "#a87908"].forEach((c, i) => grad.addColorStop(i / 4, c));
-    g.fillStyle = grad; g.fillRect(0, 0, W, H);
-    g.fillStyle = "#7d0b16"; g.textAlign = "center"; g.font = "bold 46px serif"; g.fillText("福", W / 2, H / 2 - 6); g.font = "bold 26px sans-serif"; g.fillText("ここを削ってね", W / 2, H / 2 + 46);
-    g.globalCompositeOperation = "destination-out"; g.lineWidth = 56; g.lineCap = "round";
-    const pos = (e) => { const b = cover.getBoundingClientRect(); return [(e.clientX - b.left) * W / b.width, (e.clientY - b.top) * H / b.height]; };
-    const rub = (e) => { const [x, y] = pos(e); g.beginPath(); g.moveTo(...(last || [x, y])); g.lineTo(x + 0.1, y); g.stroke(); last = [x, y]; };
-    const check = () => { const d = g.getImageData(0, 0, W, H).data; let c = 0, t = 0; for (let i = 3; i < d.length; i += 64) { t++; if (d[i] === 0) c++; } if (c / t > 0.45) reveal(); };
+    const all = el("button", { type: "button", onclick: reveal }, "一度にひらく");
+    after.append(el("div", { class: "links" }, all));
+    show(head(), el("p", { class: "rule" }, "金箔を指でけずる"), box, after, el("p", { class: "fine" }, "お楽しみ用です。実際の賞品や金銭はもらえません。"), el("div", { class: "tool mini" }, el("img", { src: TYPES.s.img, alt: "" })));
+    const w0 = (cover.width = 600), h0 = (cover.height = 450), g = cover.getContext("2d");
+    const grad = g.createLinearGradient(0, 0, w0, h0);
+    ["#9c7424", "#f3dc92", "#c09433", "#fff3c2", "#b0842a", "#e7ca76"].forEach((c, i) => grad.addColorStop(i / 5, c));
+    g.fillStyle = grad; g.fillRect(0, 0, w0, h0);
+    for (let i = 0; i < 2600; i++) { g.fillStyle = Math.random() > 0.5 ? "rgba(255,250,215,.45)" : "rgba(110,75,10,.25)"; g.fillRect(Math.random() * w0, Math.random() * h0, 3, 3); }
+    g.strokeStyle = "rgba(120,82,12,.35)"; g.lineWidth = 2;
+    for (let y = 40; y < h0 + 60; y += 34) for (let x = (y / 34) % 2 ? 0 : 40; x < w0 + 40; x += 80) for (const rad of [38, 26, 14]) { g.beginPath(); g.arc(x, y, rad, Math.PI, 0); g.stroke(); }
+    g.fillStyle = "#6e0a14"; g.textAlign = "center"; g.font = '150px "Yuji Syuku", serif'; g.fillText("福", w0 / 2, h0 / 2 + 50);
+    g.globalCompositeOperation = "destination-out"; g.lineWidth = 80; g.lineCap = "round";
+    const pos = (e) => { const b = cover.getBoundingClientRect(); return [(e.clientX - b.left) * w0 / b.width, (e.clientY - b.top) * h0 / b.height]; };
+    const rub = (e) => {
+      const [x, y] = pos(e); g.beginPath(); g.moveTo(...(last || [x, y])); g.lineTo(x + 0.1, y); g.stroke(); last = [x, y];
+      foil(2, e.clientX, e.clientY);
+      if (Date.now() - sound > 90) { sound = Date.now(); drum(0, 2400, 900, 0.03, 0.05); }
+    };
+    const check = () => { const d = g.getImageData(0, 0, w0, h0).data; let c = 0, t = 0; for (let i = 3; i < d.length; i += 64) { t++; if (d[i] === 0) c++; } if (c / t > 0.45) reveal(); };
     cover.onpointerdown = (e) => { down = true; last = null; cover.setPointerCapture(e.pointerId); rub(e); };
     cover.onpointermove = (e) => { if (down) rub(e); };
     cover.onpointerup = cover.onpointercancel = () => { down = false; check(); };
   }
 }
 
-let timer;
 function route() {
-  clearTimeout(timer);
+  stopTimers(); stopMovie(); parts = []; bgm.pause(); sound.hidden = true;
+  $("#sample")?.remove();
   const p = new URLSearchParams(location.hash.slice(1));
   p.get("t") ? receiver(p) : maker();
 }
