@@ -162,6 +162,8 @@ function postHtml(p, latest, preview = false) {
   const heads = [...String(p.body).matchAll(/^##\s+(.+)$/gm)].map((x) => x[1]);
   const toc = heads.length >= 3 ? `<nav class="art-toc" aria-label="目次"><b>目次</b><ol>${heads.map((h, i) => `<li><a href="#h${i + 1}">${esc(h)}</a></li>`).join("")}</ol></nav>` : "";
   const faq = p.faq || [];
+  const stk = [...String(p.body || "").matchAll(/^\{\{sticker:(\d+)\}\}\r?$/gm)].map((m) => STICKERS[m[1]] && [m[1], STICKERS[m[1]]]).filter(Boolean);
+  if (stk.length) ld["@graph"].push({ "@type": "ItemList", name: p.title, numberOfItems: stk.length, itemListElement: stk.map(([id, k], i) => ({ "@type": "ListItem", position: i + 1, name: k.t, url: `https://store.line.me/stickershop/product/${id}/ja` })) });
   if (faq.length) ld["@graph"].push({ "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
   const faqHtml = faq.length ? `<section class="wrap art"><h2>よくある質問</h2><div class="faq">${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><div class="ans">${esc(a)}</div></details>`).join("")}</div></section>` : "";
   const more = (latest || []).filter((x) => x.id !== p.id).slice(0, 3);
