@@ -213,3 +213,16 @@ body .pk-face.SSR,body .pk-face.UR{border-color:#ffd000;background:linear-gradie
 .entry{margin-top:14px;padding:12px;border:4px dashed #00e5ff;border-radius:18px;background:rgba(0,0,0,.45)}
 .entry input{margin-top:8px}
 .btn.post{background:#00e5ff}
+
+/* 戻るボタン */
+#nav{position:fixed;z-index:9;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;pointer-events:none}
+#nav>*{pointer-events:auto;font:inherit;font-size:.8rem;padding:9px 16px;border:3px solid #fff;border-radius:99px;background:#000;color:#fff;text-decoration:none;cursor:pointer}
+#app{padding-bottom:96px}
+/* 連打王・タワー */
+.bignum{font-size:4rem;line-height:1.1;color:#fff200;-webkit-text-stroke:8px #000;paint-order:stroke fill}
+.smash{display:flex;flex-direction:column;align-items:center;justify-content:center;width:min(280px,74vw);aspect-ratio:1;margin:8px auto 0;border:8px solid #000;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,#fff200 55%,#ff2e93);box-shadow:0 12px 0 #000,0 0 50px #ff2e93;font:inherit;color:#14002b;cursor:pointer;touch-action:none}
+.smash img{width:62%;pointer-events:none}.smash span{font-size:1.2rem;pointer-events:none}
+.smash:active{transform:scale(.93) translateY(8px)}
+.smash:disabled{opacity:.6}
+.tower{display:block;width:100%;max-width:360px;margin:8px auto 0;border:5px solid #000;border-radius:18px;background:linear-gradient(#14002b,#5b0f8f);touch-action:none}
+.gmenu .g-tw{background:#3b3fd1}.gmenu .g-rd{background:#b0009c}.gmenu .g-tw img,.gmenu .g-rd img{object-fit:contain}
