@@ -30,7 +30,7 @@ document.addEventListener("click", (e) => {
     try { text = decodeURIComponent(href); } catch (err) { return; }
     const i = text.lastIndexOf("#");
     const p = new URLSearchParams(i < 0 ? "" : text.slice(i + 1));
-    if (ura ? p.has("r") : p.has("t")) send("send", typeOf(p));
+    if (ura ? p.has("r") && p.get("r") !== "go" : p.has("t")) send("send", typeOf(p));
     else send("reply", current());
   } else if (b.textContent === "文章をコピー") {
     const t = document.querySelector('.tiles [aria-pressed="true"]');

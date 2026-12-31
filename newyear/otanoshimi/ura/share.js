@@ -25,7 +25,7 @@ async function card(title, sub, pic, url) {
   fit(g, title, 1300, 130, "#ff2e93");
   fit(g, sub, 1440, 58, "#fff");
   fit(g, "お前も引け！！", 1660, 90, "#00e5ff");
-  fit(g, url.replace(/^https?:\/\//, "").replace(/\?.*$/, ""), 1780, 40, "#fff");
+  fit(g, url.replace(/^https?:\/\//, "").replace(/[?#].*$/, ""), 1780, 40, "#fff");
   return new Promise((ok) => c.toBlob(ok, "image/png"));
 }
 // o: text（拡散する文）, url, title, sub, pic（画像がないときは画像ボタンを出さない）

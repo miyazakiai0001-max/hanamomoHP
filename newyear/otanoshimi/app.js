@@ -213,6 +213,9 @@ function shareBox(title, again) {
     again && el("button", { type: "button", class: "btn", onclick: again }, "別の人にも贈る"));
 }
 
+// 裏モードの入口（黒金ボタン）
+const uraButton = () => el("a", { class: "ura", href: "ura/" + (TEST ? "?test=1" : "") }, el("small", {}, "押すと音と光がはじける"), el("b", {}, "裏ボタン", el("br"), "フィーバータイム"), el("small", {}, "連打ガチャ・10枚スクラッチ・爆踊りDJ ▶"));
+
 // ---------- 贈る画面 ----------
 let chosen = "o", draft = "";
 // 元日より前は「年末の運試し」（すぐ開ける）も贈れる
@@ -257,6 +260,7 @@ function maker() {
     el("header", {}, el("p", { class: "badge" }, "無料で送れる・登録不要"), el("h1", { class: "foil" }, isEve ? "年末の運試し" : "迎春の贈りもの"), el("p", { class: "sub" }, isEve ? "年が明ける前に、来年の運を引いてもらおう" : "今年の新年のあいさつは、遊べる贈りもので")),
     early && el("div", { class: "when", role: "group", "aria-label": "贈る時期" }, ...[[true, "年末の運試し", "今すぐ開ける"], [false, "お正月のあいさつ", "元日に開く"]].map(([v, label, note]) => el("button", { type: "button", "aria-pressed": v === eve, onclick: () => { eve = v; maker(); } }, label, el("small", {}, note)))),
     el("button", { type: "button", class: "stage", onclick: () => sample(names()) }, video, el("span", {}, "見本を見る（受け取る人の画面）")),
+    uraButton(),
     el("div", {},
       el("p", { class: "rule" }, isEve ? "来年の運を試してもらおう" : "新年のあいさつをしよう"), el("div", { class: "tiles" }, ...tiles),
       to, from, send, after,
@@ -264,7 +268,6 @@ function maker() {
       el("div", { class: "links" }, addFrom, copy),
       el("p", { class: "fine" }, (isEve ? "相手は今すぐ開けられます（1月7日まで）。" : "相手が開けられるのは 1月1日から7日まで。") + "名前は送るリンクの中にだけ入り、当サイトには保存されません。")),
     el("div", { class: "links" }, el("a", { href: "/newyear/" }, "お正月スタンプ特集へ")),
-    el("a", { class: "ura", href: "ura/" + (TEST ? "?test=1" : ""), "aria-label": "裏モード" }, "裏"),
   );
   video.play().catch(() => {});
 }
@@ -287,7 +290,7 @@ function receiver(p, demo = false) {
   const isEve = p.get("e") === "1";
   const who = n ? n + "さん" : "あなた";
   const head = () => el("header", {}, el("h1", { class: "foil name" }, n ? n + "さんへ" : isEve ? "年末の運試し" : "謹賀新年"), el("p", { class: "sub" }, (f ? f + "さんからの" : "") + (isEve ? "来年の運試しです" : f ? "贈りものです" : "新年の贈りものです")));
-  const sendToo = () => el("button", { type: "button", class: "btn", onclick: () => { chosen = type; eve = isEve; history.pushState(null, "", location.pathname + location.search); route(); } }, demo ? "この贈りものを無料で送る" : f ? "お返しを無料で贈る" : "わたしも無料で贈る");
+  const sendToo = () => el("div", {}, el("button", { type: "button", class: "btn", onclick: () => { chosen = type; eve = isEve; history.pushState(null, "", location.pathname + location.search); route(); } }, demo ? "この贈りものを無料で送る" : f ? "お返しを無料で贈る" : "わたしも無料で贈る"), !demo && uraButton());
   const invite = () => el("p", { class: "cheer" }, isEve ? (demo ? "大切な人にも、来年の運試しを。" : "あなたも、来年の運試しを贈ろう。") : demo ? "大切な人に、新年のあいさつをしませんか。" : "あなたも、新年のあいさつをしよう。");
 
   const now = Date.now();

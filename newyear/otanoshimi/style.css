@@ -101,7 +101,12 @@ header::before{content:"";position:absolute;inset:-14px -20px;z-index:-1;backgro
 .gift .atena{left:22%;right:22%;bottom:3%;border-radius:99px;background:rgba(255,253,246,.94);box-shadow:0 0 0 1px var(--kin)}
 .cheer{white-space:pre-line}
 #sound{right:18px;white-space:nowrap}
-.ura{display:block;width:28px;height:28px;margin:26px 8px 0 auto;border:1px solid var(--kin);border-radius:5px;color:var(--kin);font-size:.75rem;line-height:26px;text-align:center;text-decoration:none;opacity:.3}
+.ura{display:block;position:relative;overflow:hidden;margin:14px 0;padding:12px 8px;border:3px solid #f3d27a;border-radius:14px;background:linear-gradient(180deg,#2a2208,#000 55%,#171204);box-shadow:0 0 0 2px #000,0 0 22px rgba(255,205,70,.75);text-align:center;text-decoration:none;color:#ffe9a6;line-height:1.5;animation:urapop 1.1s ease-in-out infinite}
+.ura b{display:block;font-family:"Yuji Syuku",serif;font-weight:400;font-size:1.55rem;letter-spacing:.06em;background:linear-gradient(180deg,#fff8d0,#f0c24a 50%,#a97a14 62%,#ffe9a0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ura small{display:block;font-size:.74rem;letter-spacing:.08em}
+.ura::after{content:"";position:absolute;top:0;bottom:0;width:40px;left:-60px;transform:skewX(-20deg);background:rgba(255,244,190,.45);animation:uraglint 2.2s linear infinite}
+@keyframes urapop{50%{transform:scale(1.035);box-shadow:0 0 0 2px #000,0 0 36px rgba(255,205,70,1)}}
+@keyframes uraglint{60%,100%{left:120%}}
 #movie{overflow:hidden}
 #movie::before{content:"";position:absolute;inset:-40px;background:url(img/poster.jpg) center/cover;filter:blur(28px) brightness(.55)}
 #movie video{position:relative;object-fit:contain}

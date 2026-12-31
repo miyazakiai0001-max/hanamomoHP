@@ -71,6 +71,7 @@ const rnd = (a) => a[Math.floor(Math.random() * a.length)];
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; };
 const lineUrl = (t) => "https://line.me/R/share?text=" + encodeURIComponent(t);
 const pageUrl = () => location.origin + location.pathname + (TEST ? "?test=1" : "");
+const playUrl = () => pageUrl() + "#r=go"; // 共有用：開くとすぐ裏モードで遊べる
 const img = (n) => el("img", { src: n + ".webp", alt: "" });
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let calm = still, timers = [], lastFlash = 0;
@@ -200,7 +201,7 @@ function maker() {
     name, send,
     el("button", { type: "button", class: "btn sub", onclick: () => { history.pushState(null, "", location.href); gate(clean(name.value) || "はるか", "sample", true, isEve, game); } }, "先に自分で遊ぶ（見本）"),
     el("p", { class: "small" }, isEve ? "相手は今すぐ開けられます（1月7日まで）" : "相手が開けられるのは1月1日から7日まで"),
-    Share.row({ text: "爆アゲ運試し、音量注意でやってみてwww", url: pageUrl() }),
+    Share.row({ text: "爆アゲ運試し、音量注意でやってみてwww", url: playUrl() }),
     el("p", { class: "small" }, el("a", { href: "../", style: "color:#fff" }, "ふつうの年賀に戻る")),
   );
 }
@@ -244,9 +245,9 @@ function openPack(n, seed, demo, isEve) {
     party: (level) => { flash("#fff200"); shake(); for (let i = 0; i < level * 2; i++) later(() => burst(innerWidth * Math.random(), innerHeight * 0.3, 50), i * 180); },
     done: (best) => [
       dancers(),
-      !demo && el("a", { class: "btn line", target: "_blank", rel: "noopener", href: lineUrl(`爆笑ミームパックで「${best.rarity} ${best.name}」引いたんだがwww\nお前も引け\n${pageUrl()}`) }, "結果を送り返して自慢する"),
+      !demo && el("a", { class: "btn line", target: "_blank", rel: "noopener", href: lineUrl(`爆笑ミームパックで「${best.rarity} ${best.name}」引いたんだがwww\nお前も引け\n${playUrl()}`) }, "結果を送り返して自慢する"),
       el("button", { type: "button", class: "btn", onclick: () => { eve = isEve; game = "pack"; stopAll(); history.pushState(null, "", location.pathname + location.search); route(); } }, demo ? "これを送りつける" : "別のやつに送りつける"),
-      Share.row({ text: `爆笑ミームパックで「${best.rarity} ${best.name}」引いたwww お前も引け`, url: pageUrl(), title: best.name, sub: `${best.rarity}カード獲得`, pic: "cards/" + best.img + ".webp" }),
+      Share.row({ text: `爆笑ミームパックで「${best.rarity} ${best.name}」引いたwww お前も引け`, url: playUrl(), title: best.name, sub: `${best.rarity}カード獲得`, pic: "cards/" + best.img + ".webp" }),
       el("p", { class: "small" }, "ネタカードです。賞品や金銭はもらえません。"),
     ].filter(Boolean),
   });
@@ -360,7 +361,7 @@ function play(n, seed, demo, isEve) {
     later(roll, 700);
     for (let i = 0; i < 6; i++) later(() => { burst(innerWidth * Math.random(), innerHeight * (0.15 + Math.random() * 0.4), 70); beep(1200 + i * 200, 0.12, "triangle", 0.1, 2400); }, i * 250);
     const again = el("button", { type: "button", class: "btn", onclick: () => { eve = isEve; stopAll(); history.pushState(null, "", location.pathname + location.search); route(); } }, demo ? "これを送りつける" : "別のやつに送りつける");
-    const back = !demo && el("a", { class: "btn line", target: "_blank", rel: "noopener", href: lineUrl(`爆アゲ${isEve ? "運試し" : "年賀"}の結果「${rank}」だったんだが？\nお前も引け\n${pageUrl()}`) }, "結果を送り返して自慢する");
+    const back = !demo && el("a", { class: "btn line", target: "_blank", rel: "noopener", href: lineUrl(`爆アゲ${isEve ? "運試し" : "年賀"}の結果「${rank}」だったんだが？\nお前も引け\n${playUrl()}`) }, "結果を送り返して自慢する");
     show(
       dancers(),
       el("div", { class: "card" },
@@ -372,7 +373,7 @@ function play(n, seed, demo, isEve) {
         score,
         el("p", {}, "今日のミッション：" + (isEve ? EVE_MISSION : MISSION)[(h >>> 8) % MISSION.length])),
       back, again,
-      Share.row({ text: `爆アゲ${isEve ? "運試し" : "年賀"}で「${rank}」出たwww お前も引け`, url: pageUrl(), title: rank, sub: `${rarity}「${cardName}」`, pic: "cards/" + pic + ".webp" }),
+      Share.row({ text: `爆アゲ${isEve ? "運試し" : "年賀"}で「${rank}」出たwww お前も引け`, url: playUrl(), title: rank, sub: `${rarity}「${cardName}」`, pic: "cards/" + pic + ".webp" }),
       el("p", { class: "small" }, "ネタ占いです。賞品や金銭はもらえません。"),
     );
   }
@@ -480,10 +481,10 @@ function scratchOne(n, seed, demo, isEve, used, no) {
         el("p", { class: "uresult" + (p ? " win" : "") }, name),
         p && el("p", {}, p[4]),
         p && dancers(),
-        p && !demo && el("a", { class: "btn line", target: "_blank", rel: "noopener", href: lineUrl(`爆アゲスクラッチで「${name}」出たんだがwww\nお前も引け\n${pageUrl()}`) }, "結果を送り返して自慢する"),
+        p && !demo && el("a", { class: "btn line", target: "_blank", rel: "noopener", href: lineUrl(`爆アゲスクラッチで「${name}」出たんだがwww\nお前も引け\n${playUrl()}`) }, "結果を送り返して自慢する"),
         used.length < 10 && el("button", { type: "button", class: "btn", onclick: () => openScratch(n, seed, demo, isEve, used) }, `別の券を削る（あと${10 - used.length}枚）`),
         el("button", { type: "button", class: "btn sub", onclick: () => { eve = isEve; game = "sc"; stopAll(); history.pushState(null, "", location.pathname + location.search); route(); } }, demo ? "これを送りつける" : "別のやつに送りつける"),
-        p && Share.row({ text: `爆アゲスクラッチで「${name}」出たwww お前も引け`, url: pageUrl(), title: name, sub: p[2] + "級", pic: "cards/" + t.win + ".webp" }),
+        p && Share.row({ text: `爆アゲスクラッチで「${name}」出たwww お前も引け`, url: playUrl(), title: name, sub: p[2] + "級", pic: "cards/" + t.win + ".webp" }),
         el("p", { class: "small" }, "ネタのくじです。賞品や金銭はもらえません。"),
       ].filter(Boolean));
       if (p) for (let i = 0; i < 6; i++) later(() => burst(innerWidth * Math.random(), innerHeight * 0.3, 60), i * 220);
@@ -503,7 +504,7 @@ function route() {
   clearAll();
   const p = new URLSearchParams(location.hash.slice(1));
   if (p.get("m") !== null && TRACKS[+p.get("m")]) song = +p.get("m");
-  p.get("r") ? gate(clean(p.get("n")), p.get("r"), false, p.get("e") === "1", { p: "pack", d: "dj", s: "sc" }[p.get("g")] || "tap") : maker();
+  p.get("r") ? gate(clean(p.get("n")), p.get("r") === "go" ? Math.random().toString(36).slice(2, 8) : p.get("r"), false, p.get("e") === "1" || (p.get("r") === "go" && Date.now() < OPEN), { p: "pack", d: "dj", s: "sc" }[p.get("g")] || "tap") : maker();
 }
 addEventListener("popstate", route);
 addEventListener("hashchange", route);
