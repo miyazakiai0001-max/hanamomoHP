@@ -165,6 +165,11 @@ function maker() {
     send.href = lineUrl(`${n ? n + "、" : ""}${isEve ? "今年もおつかれ！！\n来年の運試し爆アゲ版を送る（今すぐ引ける・無料・音量注意）" : "あけおめ！！\n爆アゲ年賀を送る（無料・音量注意）"}\n${pageUrl()}#${p}`);
   };
   name.oninput = refresh; refresh();
+  // 送ったあとは、シェアの枠を目立たせて見せる
+  send.addEventListener("click", () => later(() => {
+    const s = app.querySelector(".shares"); if (!s) return;
+    s.firstChild.textContent = "送った？他の人にもシェアしろ！！"; s.classList.add("hot"); s.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, 300));
   show(
     el("p", { class: "small" }, "裏モード"),
     el("h1", { class: "first" }, "ドパガキ", el("br"), "専用年賀"),

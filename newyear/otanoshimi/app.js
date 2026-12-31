@@ -174,6 +174,21 @@ function movie(done) {
 }
 let stopMovie = () => {};
 
+// ---------- ほかの人へのシェア（名前は入れない） ----------
+function shareBox(title, again) {
+  const url = pageUrl(), text = "LINEで贈れる、おみくじ・スクラッチ・カード開封（無料）。大切な人にもどうぞ。";
+  const link = (cls, label, href) => el("a", { class: cls, target: "_blank", rel: "noopener", href }, label);
+  const copy = el("button", { type: "button", class: "cp", onclick: async () => { try { await navigator.clipboard.writeText(text + "\n" + url); copy.textContent = "コピーしました"; } catch (e) { prompt("長押しでコピーしてください", text + "\n" + url); } } }, "文章をコピー");
+  return el("div", { class: "share" },
+    el("p", {}, title),
+    el("div", {},
+      link("ln", "LINE", lineUrl(text + "\n" + url)),
+      link("x", "X（旧Twitter）", "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text + "\n#年末年始") + "&url=" + encodeURIComponent(url)),
+      copy,
+      navigator.share && el("button", { type: "button", class: "ot", onclick: () => navigator.share({ text, url }).catch(() => {}) }, "ほかのアプリ")),
+    again && el("button", { type: "button", class: "btn", onclick: again }, "別の人にも贈る"));
+}
+
 // ---------- 贈る画面 ----------
 let chosen = "o", draft = "";
 // 元日より前は「年末の運試し」（すぐ開ける）も贈れる
@@ -197,7 +212,12 @@ function maker() {
     const body = isEve ? `今年もありがとう。\n来年の運試し【${typeName(chosen, true)}】を贈ります。今すぐ開けられるよ（無料）。` : `あけましておめでとう。\n【${TYPES[chosen].name}】を贈ります。開けてみてね（無料）。`;
     return `${n ? n + "さんへ\n" : ""}${body}${f ? "\n" + f + "より" : ""}\n${pageUrl()}#${p}`;
   };
-  const send = el("a", { class: "btn line", target: "_blank", rel: "noopener", onclick: () => { store.set("hm_from", names()[1]); fanfare(); foil(70); } }, "LINEで無料で贈る");
+  const after = el("div", {});
+  const sent = () => {
+    after.replaceChildren(shareBox("送ったら、ほかの人にもシェア！", () => { draft = ""; maker(); }));
+    later(() => after.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
+  };
+  const send = el("a", { class: "btn line", target: "_blank", rel: "noopener", onclick: () => { store.set("hm_from", names()[1]); fanfare(); foil(70); sent(); } }, "LINEで無料で贈る");
   const refresh = () => send.setAttribute("href", lineUrl(message()));
   const tiles = Object.entries(TYPES).map(([k, t]) => el("button", { type: "button", "data-k": k, "aria-pressed": k === chosen, onclick: () => {
     chosen = k; tiles.forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === k)); koto(k === "o" ? 587.3 : k === "u" ? 659.3 : 784); refresh();
@@ -206,7 +226,7 @@ function maker() {
   refresh();
   const video = el("video", { src: "img/open.mp4#t=2", poster: "img/poster.jpg", muted: "", loop: "", playsinline: "", autoplay: "" });
   video.muted = true;
-  const copy = el("button", { type: "button", onclick: async () => { try { await navigator.clipboard.writeText(message()); copy.textContent = "コピーしました"; } catch (e) { prompt("長押しでコピーしてください", message()); } } }, "文章をコピー");
+  const copy = el("button", { type: "button", onclick: async () => { try { await navigator.clipboard.writeText(message()); copy.textContent = "コピーしました"; sent(); } catch (e) { prompt("長押しでコピーしてください", message()); } } }, "文章をコピー");
   const addFrom = el("button", { type: "button", onclick: () => { from.hidden = false; addFrom.hidden = true; from.focus(); } }, "自分の名前を添える");
   addFrom.hidden = !from.hidden;
   show(
@@ -215,7 +235,7 @@ function maker() {
     el("button", { type: "button", class: "stage", onclick: () => sample(names()) }, video, el("span", {}, "見本を見る（受け取る人の画面）")),
     el("div", {},
       el("p", { class: "rule" }, isEve ? "来年の運を試してもらおう" : "新年のあいさつをしよう"), el("div", { class: "tiles" }, ...tiles),
-      to, from, send,
+      to, from, send, after,
       el("p", { class: "cheer" }, "ひさしぶりの人にも、いつもの人にも。\n無料で、ひと押しで届きます。"),
       el("div", { class: "links" }, addFrom, copy),
       el("p", { class: "fine" }, (isEve ? "相手は今すぐ開けられます（1月7日まで）。" : "相手が開けられるのは 1月1日から7日まで。") + "名前は送るリンクの中にだけ入り、当サイトには保存されません。")),
@@ -274,7 +294,7 @@ function receiver(p, demo = false) {
   }
   function result(level, main, text) {
     const share = !demo && f && el("a", { class: "btn line", target: "_blank", rel: "noopener", href: lineUrl(`${f}さん、ありがとう。\n${typeName(type, isEve)}の結果は「${text}」でした。\nあなたもどうぞ。\n${pageUrl()}`) }, "結果をLINEで知らせる");
-    show(head(), main, el("div", {}, share, invite(), sendToo(), el("div", { class: "links" }, el("a", { href: "/newyear/" }, "お正月スタンプ特集へ"))));
+    show(head(), main, el("div", {}, share, invite(), sendToo(), !demo && shareBox("ほかの人にもシェア！"), el("div", { class: "links" }, el("a", { href: "/newyear/" }, "お正月スタンプ特集へ"))));
     fanfare(); celebrate(level);
   }
   function play() {
@@ -321,7 +341,7 @@ function receiver(p, demo = false) {
       party: (level) => celebrate(Math.max(1, level)),
       done: (best) => {
         const share = !demo && f && el("a", { class: "btn line", target: "_blank", rel: "noopener", href: lineUrl(`${f}さん、ありがとう。\nカード開封で「${best.rarity} ${best.name}」が出ました。\nあなたもどうぞ。\n${pageUrl()}`) }, "結果をLINEで知らせる");
-        return el("div", {}, ...[share, invite(), sendToo(), el("p", { class: "fine" }, "お楽しみ用のカードです。賞品や金銭はもらえません。")].filter(Boolean));
+        return el("div", {}, ...[share, invite(), sendToo(), !demo && shareBox("ほかの人にもシェア！"), el("p", { class: "fine" }, "お楽しみ用のカードです。賞品や金銭はもらえません。")].filter(Boolean));
       },
     });
   }
@@ -350,7 +370,7 @@ function receiver(p, demo = false) {
     const reveal = () => {
       if (done) return; done = true; cover.style.opacity = 0; cover.style.pointerEvents = "none";
       const share = !demo && f && el("a", { class: "btn line", target: "_blank", rel: "noopener", href: lineUrl(`${f}さん、ありがとう。\nスクラッチは「${headline}${win ? " " + luck : ""}」でした。\nあなたもどうぞ。\n${pageUrl()}`) }, "結果をLINEで知らせる");
-      box.classList.add("done"); after.replaceChildren(...[verdict, share, invite(), sendToo()].filter(Boolean)); fanfare(); celebrate(w < 20 ? 3 : 2);
+      box.classList.add("done"); after.replaceChildren(...[verdict, share, invite(), sendToo(), !demo && shareBox("ほかの人にもシェア！")].filter(Boolean)); fanfare(); celebrate(w < 20 ? 3 : 2);
     };
     const all = el("button", { type: "button", onclick: reveal }, "一度にひらく");
     after.append(el("div", { class: "links" }, all));
@@ -363,7 +383,7 @@ function receiver(p, demo = false) {
     g.strokeStyle = "rgba(70,76,88,.3)"; g.lineWidth = 2;
     for (let y = 40; y < h0 + 60; y += 34) for (let x = (y / 34) % 2 ? 0 : 40; x < w0 + 40; x += 80) for (const rad of [38, 26, 14]) { g.beginPath(); g.arc(x, y, rad, Math.PI, 0); g.stroke(); }
     g.fillStyle = "#3c424d"; g.textAlign = "center"; g.font = '70px "Yuji Syuku", serif'; g.fillText("ここをけずる", w0 / 2, h0 / 2 + 24);
-    g.globalCompositeOperation = "destination-out"; g.lineWidth = 80; g.lineCap = "round";
+    g.globalCompositeOperation = "destination-out"; g.strokeStyle = "#000"; g.lineWidth = 80; g.lineCap = "round";
     const pos = (e) => { const b = cover.getBoundingClientRect(); return [(e.clientX - b.left) * w0 / b.width, (e.clientY - b.top) * h0 / b.height]; };
     const rub = (e) => {
       const [x, y] = pos(e); g.beginPath(); g.moveTo(...(last || [x, y])); g.lineTo(x + 0.1, y); g.stroke(); last = [x, y];

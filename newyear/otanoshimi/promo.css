@@ -1,0 +1,16 @@
+.otn{padding:26px 14px 30px;text-align:center;background:radial-gradient(circle at 50% 0,#c4182c,#5a0710 80%);border-block:5px solid #f3d27a}
+.otn a{display:block;max-width:900px;margin:0 auto;color:#fff;text-decoration:none}
+.otn p{margin:0}
+.otn .otn-badge{display:inline-block;padding:4px 20px;border-radius:99px;background:#fff;color:#a30d22;font-weight:700}
+.otn h2{margin:10px 0 6px;font-size:clamp(1.6rem,6.5vw,2.8rem);line-height:1.35;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.45)}
+.otn h2 em{font-style:normal;color:#ffe08a;font-size:1.2em}
+.otn .otn-lead{font-weight:700;line-height:1.6}
+.otn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+.otn figure{margin:0;border-radius:14px;overflow:hidden;background:#fff;border:4px solid #f3d27a;box-shadow:0 10px 20px rgba(0,0,0,.4)}
+.otn img{display:block;width:100%;height:auto}
+.otn figcaption{padding:7px 2px;color:#5a0710;font-weight:700;font-size:.9rem}
+.otn-btn{display:inline-block;margin-top:22px;padding:18px 44px;border-radius:99px;font-size:clamp(1.15rem,5vw,1.5rem);font-weight:700;color:#5a0710;background:linear-gradient(180deg,#fff6c4,#eab52a);box-shadow:0 6px 0 #8a640a,0 0 34px rgba(255,220,110,.8);animation:otn-pulse 1.2s ease-in-out infinite alternate}
+.otn a:hover figure{transform:translateY(-4px);transition:transform .2s}
+@keyframes otn-pulse{to{transform:scale(1.06)}}
+@media(max-width:640px){.otn-grid{grid-template-columns:1fr 1fr;gap:10px}}
+@media(prefers-reduced-motion:reduce){.otn-btn{animation:none}}

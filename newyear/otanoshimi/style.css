@@ -130,3 +130,9 @@ header::before{content:"";position:absolute;inset:-14px -20px;z-index:-1;backgro
 @keyframes match{to{transform:scale(1.07)}}
 .verdict{margin-top:14px;padding:14px;border-radius:10px;background:#f6edd8;color:var(--ink);text-align:center}
 .verdict b{display:block;font-family:"Yuji Syuku",serif;font-size:2.6rem;color:var(--beni)}
+/* ほかの人へのシェア */
+.share{margin-top:18px;padding:14px 12px;border:2px solid var(--kin);border-radius:12px;background:rgba(30,0,4,.7);text-align:center}
+.share p{margin:0 0 10px;font-weight:800;color:var(--kin-l)}
+.share>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.share>div>*{display:block;padding:12px 4px;border:1px solid rgba(255,255,255,.6);border-radius:8px;font:inherit;font-size:.84rem;font-weight:700;color:#fff;text-decoration:none;cursor:pointer}
+.share .ln{background:#05a648}.share .x{background:#000}.share .cp{background:#a3122b}.share .ot{background:#2456a8}
