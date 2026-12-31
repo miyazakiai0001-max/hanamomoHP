@@ -31,6 +31,8 @@ function draw(cards, seed, first = ODDS, last = LAST) {
     return { img, rarity, name, text, meme };
   });
 }
+// 指を動かしている間、画面（ページ全体）が一緒に動かないようにする
+const noScroll = (n) => n.addEventListener("touchmove", (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 // o: cards, base, seed, order・odds（レア度を増やすとき）, names(3つのパック名), alive(), sfx(kind), party(level), done(best, list) → 下に置く要素
 function start(box, o) {
   const order = o.order || ORDER;
@@ -46,24 +48,34 @@ function start(box, o) {
   function tear(i) {
     const cut = el("div", { class: "pk-cut" }, el("i", {}));
     const pack = el("div", { class: "pk-pack big p" + i }, el("img", { src: o.base + o.cards[i][0] + ".webp", alt: "" }), el("span", {}, o.names[i]), cut);
-    let from = null, done = false;
+    const zone = el("div", { class: "pk-zone" }, pack);
+    let from = null, done = false, onPack = false;
     const open = () => {
-      if (done) return; done = true; o.sfx("tear"); pack.classList.add("torn");
-      setTimeout(() => o.alive(box) && reveal(draw(o.cards, o.seed + "|" + i, ...(o.odds || [])), 0), 650);
+      if (done) return; done = true; from = null; o.sfx("tear");
+      // 切った上の部分が飛んで、中身が出る
+      const flap = pack.cloneNode(true);
+      flap.classList.add("pk-flap"); flap.removeAttribute("tabindex");
+      flap.style.top = pack.offsetTop + "px"; flap.style.left = pack.offsetLeft + "px"; flap.style.width = pack.offsetWidth + "px";
+      zone.append(flap); pack.classList.add("torn");
+      setTimeout(() => o.alive(box) && reveal(draw(o.cards, o.seed + "|" + i, ...(o.odds || [])), 0), 800);
     };
-    pack.onpointerdown = (e) => { from = e.clientX; pack.setPointerCapture(e.pointerId); };
-    pack.onpointermove = (e) => {
+    noScroll(zone);
+    zone.onpointerdown = (e) => { from = e.clientX; onPack = pack.contains(e.target); try { zone.setPointerCapture(e.pointerId); } catch (err) { /* 続けて使える */ } };
+    zone.onpointermove = (e) => {
       if (from === null || done) return;
-      const p = Math.min(1, Math.abs(e.clientX - from) / (pack.clientWidth * 0.6));
-      cut.firstChild.style.width = p * 100 + "%"; if (p >= 1) open();
+      const dx = e.clientX - from, p = Math.min(1, Math.abs(dx) / (pack.clientWidth * 0.6)), line = cut.firstChild;
+      line.style.left = dx < 0 ? "auto" : "0"; line.style.right = dx < 0 ? "0" : "auto";
+      line.style.width = p * 100 + "%"; if (p >= 1) open();
     };
-    pack.onpointerup = (e) => { if (from !== null && Math.abs(e.clientX - from) < 8) open(); from = null; };
+    zone.onpointerup = (e) => { if (from !== null && onPack && Math.abs(e.clientX - from) < 8) open(); from = null; };
+    zone.onpointercancel = () => { from = null; };
     pack.tabIndex = 0; pack.onkeydown = (e) => { if (e.key === "Enter") open(); };
-    put(el("p", { class: "pk-guide" }, "上を横になぞって開封（タップでもOK）"), pack);
+    put(el("p", { class: "pk-guide" }, "上を横になぞって開封（タップでもOK）"), zone);
   }
   function reveal(list, i) {
     const c = list[i], high = order[c.rarity];
     const back = el("div", { class: "pk-back", tabindex: "0", role: "button", "aria-label": "カードをめくる" }, el("span", {}, "福"));
+    noScroll(back);
     const card = el("div", { class: "pk-card r" + high }, face(c), back);
     const guide = el("p", { class: "pk-guide" }, "そっとずらして のぞいてみて");
     let from = null, far = 0, opened = false;

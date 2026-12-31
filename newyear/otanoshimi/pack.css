@@ -9,8 +9,12 @@
 @keyframes pkfloat{to{transform:translateY(-8px)}}
 .pk-cut{position:absolute;left:0;right:0;top:12%;border-top:3px dashed #fff}
 .pk-cut i{position:absolute;left:0;top:-4px;height:5px;width:0;background:#fff;box-shadow:0 0 14px 4px #fff6a8}
-.pk-pack.torn{animation:pktear .65s ease-in forwards}
-@keyframes pktear{30%{transform:scale(1.08) rotate(-3deg);filter:brightness(1.8)}100%{transform:translateY(60px) scale(.7);opacity:0}}
+.pk-zone{position:relative;padding:0 0 60px;touch-action:none;cursor:grab}
+.pk-zone,.pk-back,.pk-card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pk-pack.big.torn{clip-path:inset(13% 0 0 0);animation:pktear .8s ease-in forwards}
+.pk-pack.big.pk-flap{position:absolute;margin:0;pointer-events:none;clip-path:inset(0 0 87% 0);animation:pkflap .6s ease-out forwards}
+@keyframes pkflap{to{transform:translate(70px,-110px) rotate(24deg);opacity:0}}
+@keyframes pktear{45%{transform:scale(1.06);filter:brightness(1.8)}100%{transform:translateY(60px) scale(.7);opacity:0}}
 .pk-card{--peek:0;--glow:255,255,255;position:relative;width:min(280px,76vw);aspect-ratio:5/7;margin:12px auto 0;border-radius:16px;cursor:pointer;animation:pkin .3s ease-out}
 @keyframes pkin{from{transform:translateY(30px);opacity:0}}
 .pk-card.r1{--glow:90,200,255}.pk-card.r2{--glow:255,205,60}.pk-card.r3{--glow:255,80,220}
