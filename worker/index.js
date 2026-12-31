@@ -240,7 +240,7 @@ async function hitApi(req, env) {
   return new Response(null, { status: 204 });
 }
 // ---------- お正月企画：開かれた・送った・共有した回数（名前などは保存しません） ----------
-const EV_KEY = /^(n|u)\.(view|recv|send|reply|share)\.(o|u|s|c|tap|p|d|sc|-)$/;
+const EV_KEY = /^(n|u)\.(view|recv|send|reply|share)\.(o|u|s|c|tap|p|d|sc|sl|mg|-)$/;
 const EV_DAILY_MAX = 700; // KV無料枠の書き込み（1日約1000回）を使い切って、記事の保存ができなくならないように
 async function evApi(req, env) {
   const done = () => new Response(null, { status: 204 });

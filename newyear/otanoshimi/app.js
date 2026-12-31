@@ -214,7 +214,7 @@ function shareBox(title, again) {
 }
 
 // 裏モードの入口（黒金ボタン）
-const uraButton = () => el("a", { class: "ura", href: "ura/" + (TEST ? "?test=1" : "") }, el("small", {}, "押すと音と光がはじける"), el("b", {}, "裏ボタン", el("br"), "フィーバータイム"), el("small", {}, "連打ガチャ・10枚スクラッチ・爆踊りDJ ▶"));
+const uraButton = () => el("a", { class: "ura", href: "ura/" + (TEST ? "?test=1" : "") }, el("small", {}, "押すと音と光がはじける"), el("b", {}, "裏ボタン", el("br"), "フィーバータイム"), el("small", {}, "爆運スロット・レアカード・福たたき ▶"));
 
 // ---------- 贈る画面 ----------
 let chosen = "o", draft = "";

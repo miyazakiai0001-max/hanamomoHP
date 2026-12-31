@@ -43,11 +43,11 @@ function start(box, o) {
 
   function choose() {
     put(el("p", { class: "pk-guide" }, "パックを1つ選んで"), el("div", { class: "pk-shelf" }, ...o.names.map((name, i) =>
-      el("button", { type: "button", class: "pk-pack p" + i, onclick: () => { o.sfx("pick"); tear(i); } }, el("img", { src: o.base + o.cards[[0, 1, 2][i]][0] + ".webp", alt: "" }), el("span", {}, name)))));
+      el("button", { type: "button", class: "pk-pack p" + i, onclick: () => { o.sfx("pick"); tear(i); } }, el("img", { src: o.base + (o.faces ? o.faces[i] : o.cards[i][0]) + ".webp", alt: "" }), el("span", {}, name)))));
   }
   function tear(i) {
     const cut = el("div", { class: "pk-cut" }, el("i", {}));
-    const pack = el("div", { class: "pk-pack big p" + i }, el("img", { src: o.base + o.cards[i][0] + ".webp", alt: "" }), el("span", {}, o.names[i]), cut);
+    const pack = el("div", { class: "pk-pack big p" + i }, el("img", { src: o.base + (o.faces ? o.faces[i] : o.cards[i][0]) + ".webp", alt: "" }), el("span", {}, o.names[i]), cut);
     const zone = el("div", { class: "pk-zone" }, pack);
     let from = null, done = false, onPack = false;
     const open = () => {
@@ -74,9 +74,11 @@ function start(box, o) {
   }
   function reveal(list, i) {
     const c = list[i], high = order[c.rarity];
-    const back = el("div", { class: "pk-back", tabindex: "0", role: "button", "aria-label": "カードをめくる" }, el("span", {}, "福"));
+    const tier = o.hint ? o.hint(c) : ""; // 超レアは裏面から光る
+    const back = el("div", { class: "pk-back " + tier, tabindex: "0", role: "button", "aria-label": "カードをめくる" }, el("span", {}, "福"));
     noScroll(back);
-    const card = el("div", { class: "pk-card r" + high }, face(c), back);
+    if (tier && o.tease) o.tease(tier);
+    const card = el("div", { class: "pk-card r" + high + (tier ? " t-" + tier : "") }, face(c), back);
     const guide = el("p", { class: "pk-guide" }, "そっとずらして のぞいてみて");
     let from = null, far = 0, opened = false;
     const open = (dx, dy) => {
