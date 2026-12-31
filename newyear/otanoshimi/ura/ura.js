@@ -22,28 +22,32 @@ let eve = Date.now() < OPEN;
 const EVE_WORDS = WORDS.map((w) => ({ "あけおめ！！": "良いお年を！！", "ことよろ！！": "来年よろ！！" })[w] || w);
 const EVE_MISSION = ["年越しそばを食べる", "返してないLINEを1件返す", "親に今年もありがとうと言う", "年内に一度は外の空気を吸う", "部屋の床を見える状態にする", "友達に良いお年をと言う"];
 const CARDS = [
-  ["u1", "N", "風圧MAX犬", "顔のパーツが全部うしろに下がった。"],
-  ["u2", "N", "絶叫（あくび）", "本人はただ眠いだけです。"],
-  ["u3", "N", "限界ほおぶくろ", "まだ入ると思っている。"],
-  ["u8", "N", "無敵の笑顔アルパカ", "悩みがない顔の最高峰。"],
-  ["u6", "R", "圧がすごい鳥", "既読スルーした人を見る目。"],
-  ["u9", "R", "煽りラクダ", "「え、まだ宿題してないの？」"],
-  ["u5", "SR", "液体ねこ", "容器の形に従う生き物。"],
-  ["u4", "SR", "イケメンすぎるゴリラ", "目が合ったら好きになる。"],
-  ["u7", "UR", "悟りカピバラ", "みかんが落ちない。心も落ちない。"],
-  ["v1", "R", "DJパグ", "この曲、サビまで帰れません。"],
-  ["v2", "R", "荒ぶるレッサー", "威嚇のつもりがダンスになった。"],
-  ["v3", "N", "ドヤ鶏", "朝5時に起こした自覚はない。"],
-  ["v4", "N", "寝癖ハリネズミ", "昨日の自分と別人。"],
-  ["v5", "N", "白目柴", "通知を見た月曜の朝。"],
-  ["v6", "SR", "圧迫面接アザラシ", "近い。とにかく近い。"],
-  ["v7", "N", "熱唱ヤギ", "カラオケで譲らないタイプ。"],
-  ["v8", "R", "えっ！？ミーアキャット", "提出日が今日だと知った顔。"],
-  ["v9", "UR", "後光ナマケモノ", "何もしないで勝つ。究極形。"],
+  ["w7", "N", "チン待ちねこ", "※電源は切れています。", "あたためますか？"],
+  ["w9", "N", "爆走こたつ", "出ないまま移動する技術。", "こたつから出ません"],
+  ["x1", "N", "白目アルパカ", "今年の記憶がぜんぶ飛んだ。", "もう大晦日！？"],
+  ["x4", "N", "パンかぶりコーギー", "本人はいたって真面目。", "寝坊しました"],
+  ["x6", "N", "プリン号泣ブル", "3連プリンなら気絶してた。", "生きててよかった"],
+  ["x9", "N", "寿司ラッコ", "今いちばん新鮮。", "俺がネタだ"],
+  ["w4", "R", "ブチギレ社長", "「その資料、年内ね」への返事。", "今日31日やぞ！！"],
+  ["w5", "R", "号泣グッジョブ", "今年いちばん沁みる「いいね」。", "お前はよくやった"],
+  ["w8", "R", "バキバキ鶏", "正月太りと無縁の一年。", "朝5時？余裕"],
+  ["x3", "R", "回転ペンギン", "氷の上より回れる。", "除夜の鐘でドロップ"],
+  ["x7", "R", "VRパンダ", "現実に帰る予定はない。", "寝正月（激しめ）"],
+  ["w1", "SR", "お年玉回収柴", "親戚の集まりで全部もらった顔。", "ごっつぁんです"],
+  ["w3", "SR", "鮭ライダー", "宇宙に渋滞はない。", "初詣これで行く"],
+  ["w6", "SR", "花火DJカピバラ", "風呂上がりにこの仕上がり。", "湯冷めとか知らん"],
+  ["x5", "SR", "爆破アヒル", "振り返らないタイプ。", "宿題？知らんな"],
+  ["w2", "UR", "覚醒ハム", "3分遅れただけで世界が終わる。", "エサ、まだ？？？"],
+  ["x2", "UR", "正月の王", "今年は何もしなくていい権利。", "くるしゅうない"],
+  ["x8", "UR", "未年の神", "2027年の主役。拝むと勝つ。", "全員、優勝"],
 ];
+// 曲。[ボタンの名前, ファイル]
+const TRACKS = [["ユーロ爆走", "bgm_euro.mp3"], ["和太鼓ドロップ", "bgm_wa.mp3"], ["ガチャ8bit", "bgm_chip.mp3"], ["パリピEDM", "edm.mp3"]];
+const FIRST = { tap: 0, pack: 2, dj: 1 };
+let song = null; // null = 遊び方のおすすめ曲
 let game = "tap";
 const $ = (s) => document.querySelector(s);
-const app = $("#app"), bgm = $("#bgm"), mute = $("#mute");
+const app = $("#app"), bgm = $("#bgm"), mute = $("#mute"), next = $("#next");
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) k.startsWith("on") ? n.addEventListener(k.slice(2), v) : n.setAttribute(k, v);
@@ -106,16 +110,46 @@ function beep(f, len = 0.08, type = "square", vol = 0.08, to = f) {
 }
 // ボタンを押すたびに鳴る音。音声ファイルなので、iPhoneのマナーモードでも鳴りやすい
 const SE = {};
-for (const k of ["select", "send", "go"]) { SE[k] = new Audio("se/" + k + ".wav"); SE[k].preload = "auto"; }
+for (const k of ["select", "send", "go", "hit", "sr", "ur"]) { SE[k] = new Audio("se/" + k + ".wav"); SE[k].preload = "auto"; }
 function stab(kind) { const a = SE[kind]; a.currentTime = 0; a.play().catch(() => {}); }
-function hype() { if (bgm.paused) { bgm.volume = 0.4; bgm.play().catch(() => {}); } mute.hidden = false; }
+const nowSong = () => (song === null ? FIRST[game] : song);
+function setSong(i, vol) {
+  if (!bgm.src.endsWith(TRACKS[i][1])) bgm.src = TRACKS[i][1];
+  bgm.volume = vol; bgm.play().catch(() => {});
+  next.textContent = "曲：" + TRACKS[i][0] + " ▶▶";
+}
+function hype() { setSong(nowSong(), 0.4); mute.hidden = next.hidden = false; }
 document.addEventListener("click", (e) => {
-  if (!e.target.closest(".btn, .when button, .sh, .pk-pack") || e.target.closest("#mute")) return;
+  if (!e.target.closest(".btn, .when button, .sh, .pk-pack") || e.target.closest("#mute, #next")) return;
   const picked = e.target.closest(".when");
   stab(picked ? "select" : e.target.closest(".line, .sh") ? "send" : "go");
   if (picked) { hype(); burst(e.clientX, e.clientY, 40); }
 }, true);
 const dancers = () => el("div", { class: "dancers", "aria-hidden": "true" }, img("cat"), img("daruma"), img("dog"), img("mochi"));
+next.onclick = () => { song = (nowSong() + 1) % TRACKS.length; setSong(song, bgm.volume || 0.8); if (app.querySelector(".songs")) maker(); };
+
+// カードが出た瞬間の全画面演出
+function boom(c, rarity, caption) {
+  $("#boom")?.remove();
+  const lv = { N: 0, R: 1, SR: 2, UR: 3 }[rarity];
+  const word = ["ドンッ！", "おっ！？", "激アツ！！", "神引き！！！"][lv];
+  stab(["hit", "hit", "sr", "ur"][lv]);
+  const box = el("div", { id: "boom", class: "lv" + lv + (calm ? " calm" : "") },
+    el("i", { class: "lines" }),
+    lv === 3 && !calm && el("p", { class: "wait" }, "……！？"),
+    el("p", { class: "word1" }, word),
+    el("img", { src: c, alt: "" }),
+    el("p", { class: "word2" }, caption),
+    el("p", { class: "tapskip" }, "タップで次へ"));
+  const close = () => box.remove();
+  // 出た直後の指の動きで閉じないように、少し待ってからタップを受け付ける
+  setTimeout(() => (box.onclick = close), 450);
+  setTimeout(close, [1300, 1600, 2400, 3800][lv]);
+  document.body.append(box);
+  const wait = lv === 3 && !calm ? 1000 : 0;
+  later(() => { if (!box.isConnected) return; shake(); flash("#fff200"); for (let i = 0; i <= lv * 2; i++) later(() => burst(innerWidth * Math.random(), innerHeight * 0.35, 45), i * 130); }, wait + 80);
+}
+
 mute.onclick = () => { bgm.muted = !bgm.muted; mute.textContent = bgm.muted ? "音を出す" : "音を消す"; };
 
 let draft = "";
@@ -127,7 +161,7 @@ function maker() {
   const send = el("a", { class: "btn line", target: "_blank", rel: "noopener" }, "LINEで爆アゲを送りつける");
   const refresh = () => {
     draft = name.value;
-    const n = clean(name.value), p = new URLSearchParams({ r: seed }); if (game !== "tap") p.set("g", game === "pack" ? "p" : "d"); if (isEve) p.set("e", "1"); if (n) p.set("n", n);
+    const n = clean(name.value), p = new URLSearchParams({ r: seed }); if (game !== "tap") p.set("g", game === "pack" ? "p" : "d"); if (song !== null) p.set("m", song); if (isEve) p.set("e", "1"); if (n) p.set("n", n);
     send.href = lineUrl(`${n ? n + "、" : ""}${isEve ? "今年もおつかれ！！\n来年の運試し爆アゲ版を送る（今すぐ引ける・無料・音量注意）" : "あけおめ！！\n爆アゲ年賀を送る（無料・音量注意）"}\n${pageUrl()}#${p}`);
   };
   name.oninput = refresh; refresh();
@@ -136,8 +170,10 @@ function maker() {
     el("h1", { class: "first" }, "ドパガキ", el("br"), "専用年賀"),
     el("div", { class: "pics" }, img("cat"), img("dog")),
     el("p", {}, "踊れ！叩け！開けろ！2027年の運を爆上げ"),
-    el("div", { class: "when three" }, ...[["tap", "連打ガチャ"], ["pack", "やば動物パック"], ["dj", "爆踊りDJ"]].map(([v, label]) => el("button", { type: "button", "aria-pressed": String(v === game), onclick: () => { game = v; maker(); } }, label))),
+    el("div", { class: "when three" }, ...[["tap", "連打ガチャ"], ["pack", "爆笑ミームパック"], ["dj", "爆踊りDJ"]].map(([v, label]) => el("button", { type: "button", "aria-pressed": String(v === game), onclick: () => { game = v; maker(); } }, label))),
     early && el("div", { class: "when" }, ...[[true, "年末の運試し（すぐ引ける）"], [false, "年賀（元日に解禁）"]].map(([v, label]) => el("button", { type: "button", "aria-pressed": String(v === eve), onclick: () => { eve = v; maker(); } }, label))),
+    el("p", { class: "small" }, "曲をえらぶ（押すと流れる）"),
+    el("div", { class: "when songs" }, ...TRACKS.map(([label], i) => el("button", { type: "button", "aria-pressed": String(i === nowSong()), onclick: () => { song = i; maker(); hype(); } }, label))),
     name, send,
     el("button", { type: "button", class: "btn sub", onclick: () => { history.pushState(null, "", location.href); gate(clean(name.value) || "はるか", "sample", true, isEve, game); } }, "先に自分で遊ぶ（見本）"),
     el("p", { class: "small" }, isEve ? "相手は今すぐ開けられます（1月7日まで）" : "相手が開けられるのは1月1日から7日まで"),
@@ -161,7 +197,7 @@ function gate(n, seed, demo, isEve = false, g = "tap") {
     show(el("p", {}, "まだ早い！！ 元日0時に解禁"), clock, el("div", { class: "pics" }, img("cat"), img("dog")), el("button", { type: "button", class: "btn", onclick: () => { history.pushState(null, "", location.href); clearAll(); gate("", "sample", true, false, g); } }, "がまんできないので見本で遊ぶ"));
     return left();
   }
-  const start = (quiet) => { calm = quiet || still; bgm.currentTime = 0; bgm.volume = 0.8; bgm.play().catch(() => {}); mute.hidden = false; ({ pack: openPack, dj, tap: play })[g](n, seed, demo, isEve); };
+  const start = (quiet) => { calm = quiet || still; game = g; setSong(nowSong(), 0.8); bgm.currentTime = 0; mute.hidden = next.hidden = false; ({ pack: openPack, dj, tap: play })[g](n, seed, demo, isEve); };
   show(
     el("h1", {}, who, el("br"), isEve ? "来年の運試し" : "運を叩き出せ"),
     dancers(),
@@ -175,27 +211,26 @@ function openPack(n, seed, demo, isEve) {
   const box = el("div", {});
   show(el("h1", {}, "開けろ！！"), box);
   Pack.start(box, {
-    cards: CARDS, base: "cards/", seed: n + "|" + seed, names: ["爆笑パック", "圧パック", "虚無パック"],
+    cards: CARDS, base: "cards/", seed: n + "|" + seed, names: ["爆笑パック", "カオスパック", "神パック"],
+    show: (c) => boom("cards/" + c.img + ".webp", c.rarity, c.meme),
     alive: (node) => node.isConnected,
     sfx: (k) => {
       if (k === "tear") { beep(120, 0.5, "sawtooth", 0.12, 1400); shake(); }
-      else if (k === "UR") { document.body.classList.add("hype"); float("cutin", "UR降臨！！！", 0, innerHeight * 0.34); beep(80, 1.2, "sawtooth", 0.14, 1600); }
-      else if (k === "SR") { float("cutin", "激アツ！！", 0, innerHeight * 0.34); beep(300, 0.6, "square", 0.1, 1500); }
-      else beep(k === "R" ? 900 : 500, 0.1, "square", 0.08, k === "R" ? 1500 : 700);
+      else if (k === "SR" || k === "UR") document.body.classList.add("hype");
     },
     party: (level) => { flash("#fff200"); shake(); for (let i = 0; i < level * 2; i++) later(() => burst(innerWidth * Math.random(), innerHeight * 0.3, 50), i * 180); },
     done: (best) => [
       dancers(),
-      !demo && el("a", { class: "btn line", target: "_blank", rel: "noopener", href: lineUrl(`やば動物パックで「${best.rarity} ${best.name}」引いたんだがwww\nお前も引け\n${pageUrl()}`) }, "結果を送り返して自慢する"),
+      !demo && el("a", { class: "btn line", target: "_blank", rel: "noopener", href: lineUrl(`爆笑ミームパックで「${best.rarity} ${best.name}」引いたんだがwww\nお前も引け\n${pageUrl()}`) }, "結果を送り返して自慢する"),
       el("button", { type: "button", class: "btn", onclick: () => { eve = isEve; game = "pack"; stopAll(); history.pushState(null, "", location.pathname + location.search); route(); } }, demo ? "これを送りつける" : "別のやつに送りつける"),
-      Share.row({ text: `やば動物パックで「${best.rarity} ${best.name}」引いたwww お前も引け`, url: pageUrl(), title: best.name, sub: `${best.rarity}カード獲得`, pic: "cards/" + best.img + ".webp" }),
+      Share.row({ text: `爆笑ミームパックで「${best.rarity} ${best.name}」引いたwww お前も引け`, url: pageUrl(), title: best.name, sub: `${best.rarity}カード獲得`, pic: "cards/" + best.img + ".webp" }),
       el("p", { class: "small" }, "ネタカードです。賞品や金銭はもらえません。"),
     ].filter(Boolean),
   });
 }
 
 function dj(n, seed, demo, isEve) {
-  const NEED = 32, faces = ["cat", "dog", "daruma", "mochi", "cards/u4", "cards/u7"];
+  const NEED = 32, faces = ["cat", "dog", "daruma", "mochi", "cards/w2", "cards/x5"];
   const sounds = [
     () => beep(160, 0.2, "sine", 0.5, 40),
     () => beep(1800, 0.06, "square", 0.08, 300),
@@ -276,6 +311,7 @@ function play(n, seed, demo, isEve) {
   function jackpot(n, seed, demo, isEve) {
     const v = el("video", { src: "jackpot.mp4", playsinline: "" }); v.muted = true;
     let done = false;
+    bgm.volume = 0.8;
     const end = () => { if (done) return; done = true; box.remove(); result(n, seed, demo, isEve); };
     const box = el("div", { id: "jack" }, v, el("img", { class: "side l", src: "cat.webp", alt: "" }), el("img", { class: "side r", src: "dog.webp", alt: "" }), el("p", { class: "banner" }, "大当たり！！"), el("button", { type: "button", onclick: end }, "スキップ"));
     document.body.append(box);
@@ -286,7 +322,7 @@ function play(n, seed, demo, isEve) {
   function result(n, seed, demo, isEve) {
     const h = hash(n + "|" + seed);
     const [rank, msg] = RANKS[h % RANKS.length];
-    flash("#fff");
+    boom("cards/x8.webp", "UR", rank);
     const goalScore = 9000 + (h % 1000), score = el("p", { class: "score" }, "脳汁指数 0%");
     let step = 0;
     const roll = () => { step++; score.textContent = "脳汁指数 " + Math.round(goalScore * Math.min(1, step / 30)) + "%"; if (step < 30) { beep(600 + step * 30, 0.03, "square", 0.04); later(roll, 55); } };
@@ -308,11 +344,12 @@ function play(n, seed, demo, isEve) {
     );
   }
 
-function stopAll() { bgm.pause(); mute.hidden = true; document.body.classList.remove("hype", "shake"); }
+function stopAll() { bgm.pause(); mute.hidden = next.hidden = true; $("#boom")?.remove(); document.body.classList.remove("hype", "shake"); }
 function clearAll() { timers.forEach(clearTimeout); timers = []; parts = []; $("#jack")?.remove(); stopAll(); }
 function route() {
   clearAll();
   const p = new URLSearchParams(location.hash.slice(1));
+  if (p.get("m") !== null && TRACKS[+p.get("m")]) song = +p.get("m");
   p.get("r") ? gate(clean(p.get("n")), p.get("r"), false, p.get("e") === "1", p.get("g") === "p" ? "pack" : p.get("g") === "d" ? "dj" : "tap") : maker();
 }
 addEventListener("popstate", route);

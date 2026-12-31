@@ -27,15 +27,15 @@ function draw(cards, seed) {
     let x = r() * odds.reduce((s, o) => s + o[1], 0);
     const rare = odds.find((o) => (x -= o[1]) < 0)[0];
     const pool = cards.filter((c) => c[1] === rare);
-    const [img, rarity, name, text] = pool[Math.floor(r() * pool.length)];
-    return { img, rarity, name, text };
+    const [img, rarity, name, text, meme] = pool[Math.floor(r() * pool.length)];
+    return { img, rarity, name, text, meme };
   });
 }
 // o: cards, base, seed, names(3つのパック名), alive(), sfx(kind), party(level), done(best, list) → 下に置く要素
 function start(box, o) {
   const put = (...k) => { box.replaceChildren(...k.filter(Boolean)); scrollTo(0, 0); };
   const face = (c, small) => el("div", { class: "pk-face " + c.rarity + (small ? " small" : "") },
-    el("b", { class: "pk-rare" }, c.rarity), el("img", { src: o.base + c.img + ".webp", alt: "", draggable: "false" }),
+    el("b", { class: "pk-rare" }, c.rarity), c.meme && !small && el("em", { class: "pk-meme" }, c.meme), el("img", { src: o.base + c.img + ".webp", alt: "", draggable: "false" }),
     el("span", { class: "pk-name" }, c.name), !small && el("span", { class: "pk-text" }, c.text));
 
   function choose() {
@@ -71,6 +71,7 @@ function start(box, o) {
       back.style.transition = "transform .35s ease-in, opacity .35s";
       back.style.transform = `translate(${dx * 3}px,${dy * 3}px) rotate(${dx / 8}deg)`; back.style.opacity = 0; back.style.pointerEvents = "none";
       card.classList.add("open"); o.sfx(c.rarity); if (high >= 2) o.party(high);
+      if (o.show) o.show(c);
       guide.textContent = i < 4 ? "カードをタップで次へ" : "カードをタップで結果へ";
       setTimeout(() => { card.onclick = () => (i < 4 ? reveal(list, i + 1) : finish(list)); }, 300);
     };
