@@ -226,3 +226,7 @@ body .pk-face.SSR,body .pk-face.UR{border-color:#ffd000;background:linear-gradie
 .smash:disabled{opacity:.6}
 .tower{display:block;width:100%;max-width:360px;margin:8px auto 0;border:5px solid #000;border-radius:18px;background:linear-gradient(#14002b,#5b0f8f);touch-action:none}
 .gmenu .g-tw{background:#3b3fd1}.gmenu .g-rd{background:#b0009c}.gmenu .g-tw img,.gmenu .g-rd img{object-fit:contain}
+
+/* 遊んでいないときは、ゲームの上でもスクロールできる */
+.moles,.hole,.smash,.tower{touch-action:manipulation}
+.moles.playing,.moles.playing .hole,.smash.playing,.tower.playing{touch-action:none}
