@@ -1,5 +1,7 @@
 (() => {
 "use strict";
+// iPhone の消音モードでも鳴るようにする（対応していない端末では何もしない）
+try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* 古い端末 */ }
 // 公開期間（日本時間）。変えるときはここだけ。
 const OPEN = Date.parse("2027-01-01T00:00:00+09:00");
 const CLOSE = Date.parse("2027-01-08T00:00:00+09:00"); // 1月7日（松の内）まで
@@ -21,6 +23,15 @@ const CARDS = [
   ["n7", "SR", "初日の出の柴", "出だしから追い風。"],
   ["n8", "SR", "金屏風の白猫", "金運がにっこりほほえむ。"],
   ["n9", "UR", "暁の王者ゴリラ", "今年はあなたが主役。勝負どころで必ず強い。"],
+  ["n10", "N", "三毛の子猫", "小さな幸運が三つ重なる。"],
+  ["n11", "N", "ふわふわポメ", "笑顔が伝わる一年。"],
+  ["n12", "N", "おしゃべりインコ", "いい知らせが耳に入る。"],
+  ["n15", "N", "ごきげんコーギー", "足どり軽く進める。"],
+  ["n13", "R", "まんまるハリネズミ", "身を守る勘がさえる。"],
+  ["n14", "R", "紅葉色のレッサーパンダ", "新しい楽しみが見つかる。"],
+  ["n16", "SR", "白銀のふくろう", "苦労知らずの福が来る。"],
+  ["n17", "SR", "昇り錦鯉", "努力がぐんと上向く。"],
+  ["n18", "UR", "黄金の未神", "2027年の福をまるごと授かる。"],
 ];
 // スクラッチに出る動物と、そろったときの運
 const SYMBOLS = [
@@ -30,6 +41,12 @@ const SYMBOLS = [
   ["n4", "ゴリラ", "勝負運", "ここぞで力が出る一年。"],
   ["n5", "うさぎ", "飛躍運", "大きく一歩跳べる一年。"],
   ["n6", "プードル", "癒やし運", "笑って過ごせる時間が増える一年。"],
+  ["n10", "三毛猫", "招福運", "思わぬ所から福が来る一年。"],
+  ["n11", "ポメラニアン", "笑顔運", "まわりが明るくなる一年。"],
+  ["n12", "インコ", "会話運", "話すほど縁が広がる一年。"],
+  ["n13", "ハリネズミ", "厄よけ運", "危ないことを上手によける一年。"],
+  ["n14", "レッサーパンダ", "趣味運", "夢中になれるものに出会う一年。"],
+  ["n17", "錦鯉", "出世運", "一段上へのぼる一年。"],
 ];
 const RANKS = [["大大吉", 8], ["大吉", 34], ["中吉", 24], ["小吉", 16], ["吉", 14], ["末吉", 4]];
 const POEMS = {
@@ -155,6 +172,12 @@ function drum(at, from, to, len, vol) {
 const boom = () => drum(0, 90, 38, 0.5, 0.25);
 const rattle = (at) => { for (let i = 0; i < 4; i++) drum(at + i * 0.045, 1500 - i * 130, 500, 0.04, 0.12); };
 const bgm = $("#bgm"), sound = $("#sound");
+// クリック音。音声ファイルなので iPhone でも鳴りやすい（種類えらびは琴の音が鳴るので除く）
+const click = new Audio("ura/se/select.wav"); click.preload = "auto";
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("button, a, .pk-card, .pk-pack, .gift") || e.target.closest("[data-k]")) return;
+  click.currentTime = 0; click.play().catch(() => {});
+}, true);
 function music() { bgm.volume = 0.7; bgm.currentTime = 0; bgm.play().catch(() => {}); sound.hidden = false; }
 sound.onclick = () => { bgm.muted = !bgm.muted; sound.textContent = bgm.muted ? "音を出す" : "音を消す"; };
 function fanfare() { drum(0, 160, 55, 0.6, 0.6); if (!bgm.paused) return; [293.7, 392, 440, 587.3, 659.3, 784, 880, 1174.7].forEach((f, i) => koto(f, 0.12 + i * 0.09)); }
@@ -176,14 +199,15 @@ let stopMovie = () => {};
 
 // ---------- ほかの人へのシェア（名前は入れない） ----------
 function shareBox(title, again) {
+  const TAGS = "#大晦日 #年末年始 #お正月";
   const url = pageUrl(), text = "LINEで贈れる、おみくじ・スクラッチ・カード開封（無料）。大切な人にもどうぞ。";
   const link = (cls, label, href) => el("a", { class: cls, target: "_blank", rel: "noopener", href }, label);
-  const copy = el("button", { type: "button", class: "cp", onclick: async () => { try { await navigator.clipboard.writeText(text + "\n" + url); copy.textContent = "コピーしました"; } catch (e) { prompt("長押しでコピーしてください", text + "\n" + url); } } }, "文章をコピー");
+  const copy = el("button", { type: "button", class: "cp", onclick: async () => { try { await navigator.clipboard.writeText(text + "\n" + TAGS + "\n" + url); copy.textContent = "コピーしました"; } catch (e) { prompt("長押しでコピーしてください", text + "\n" + url); } } }, "文章をコピー");
   return el("div", { class: "share" },
     el("p", {}, title),
     el("div", {},
       link("ln", "LINE", lineUrl(text + "\n" + url)),
-      link("x", "X（旧Twitter）", "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text + "\n#年末年始") + "&url=" + encodeURIComponent(url)),
+      link("x", "X（旧Twitter）", "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text + "\n" + TAGS) + "&url=" + encodeURIComponent(url)),
       copy,
       navigator.share && el("button", { type: "button", class: "ot", onclick: () => navigator.share({ text, url }).catch(() => {}) }, "ほかのアプリ")),
     again && el("button", { type: "button", class: "btn", onclick: again }, "別の人にも贈る"));
@@ -353,7 +377,7 @@ function receiver(p, demo = false) {
     // 券の中身はリンクと番号で決まる。当たりは約4割
     const q = rng([n, f, p.get("r") || "", no].join("|"));
     const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(q() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    const win = q() < 0.4, order = shuffle([0, 1, 2, 3, 4, 5]);
+    const win = q() < 0.4, order = shuffle([...SYMBOLS.keys()]);
     const cells = win
       ? shuffle([order[0], order[0], order[0], order[1], order[1], order[2], order[2], order[3], order[4]])
       : shuffle([order[0], order[0], order[1], order[1], order[2], order[2], order[3], order[4], order[5]]);

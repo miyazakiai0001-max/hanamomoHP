@@ -1,5 +1,7 @@
 (() => {
 "use strict";
+// iPhone の消音モードでも鳴るようにする（対応していない端末では何もしない）
+try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* 古い端末 */ }
 // 公開期間（日本時間）
 const OPEN = Date.parse("2027-01-01T00:00:00+09:00");
 const CLOSE = Date.parse("2027-01-08T00:00:00+09:00");
@@ -40,6 +42,15 @@ const CARDS = [
   ["w2", "UR", "覚醒ハム", "3分遅れただけで世界が終わる。", "エサ、まだ？？？"],
   ["x2", "UR", "正月の王", "今年は何もしなくていい権利。", "くるしゅうない"],
   ["x8", "LR", "未年の神", "2027年の主役。拝むと勝つ。", "全員、優勝"],
+  ["y1", "N", "爆走ルンバ猫", "掃除はしていない。", "どいてどいてー！！"],
+  ["y3", "N", "ピザ持ち逃げパグ", "返す気はゼロ。", "カロリーは来年から"],
+  ["y4", "R", "マッチョ亀", "万年鍛えた結果。", "甲羅より腹筋"],
+  ["y6", "R", "こたつの主", "一歩も出ないと決めた目。", "ここが実家だ"],
+  ["y7", "R", "ヒヨコ番長", "後ろの圧がすごい。", "ついてこい"],
+  ["y2", "SR", "DJ柴", "フロアは俺が回す。", "ぶち上げるワン"],
+  ["y5", "SR", "飛行ハム", "回し車を卒業した。", "初日の出、先に行く"],
+  ["y8", "SSR", "宇宙もちウサギ", "どこまで伸びるのか。", "伸びしろ、無限"],
+  ["y9", "LR", "黄金の夢クジラ", "見た人の運は天井知らず。", "今年ぜんぶ叶う"],
 ];
 // 曲。[ボタンの名前, ファイル]
 const TRACKS = [["ユーロ爆走", "bgm_euro.mp3"], ["和太鼓ドロップ", "bgm_wa.mp3"], ["ガチャ8bit", "bgm_chip.mp3"], ["パリピEDM", "edm.mp3"]];
@@ -110,7 +121,7 @@ function beep(f, len = 0.08, type = "square", vol = 0.08, to = f) {
 }
 // ボタンを押すたびに鳴る音。音声ファイルなので、iPhoneのマナーモードでも鳴りやすい
 const SE = {};
-for (const k of ["select", "send", "go", "hit", "sr", "ur"]) { SE[k] = new Audio("se/" + k + ".wav"); SE[k].preload = "auto"; }
+for (const k of ["select", "send", "go", "hit", "sr", "ur", "reach", "atsu"]) { SE[k] = new Audio("se/" + k + ".wav"); SE[k].preload = "auto"; }
 function stab(kind) { const a = SE[kind]; a.currentTime = 0; a.play().catch(() => {}); }
 const nowSong = () => (song === null ? FIRST[game] : song);
 function setSong(i, vol) {
@@ -120,7 +131,8 @@ function setSong(i, vol) {
 }
 function hype() { setSong(nowSong(), 0.4); mute.hidden = next.hidden = false; }
 document.addEventListener("click", (e) => {
-  if (!e.target.closest(".btn, .when button, .sh, .pk-pack") || e.target.closest("#mute, #next")) return;
+  // 専用の音があるもの（連打・DJ・券）は除いて、押せるものは全部鳴らす
+  if (!e.target.closest("button, a, .pk-card, .pk-pack, #boom") || e.target.closest("#hit, .pads, .ticket")) return;
   const picked = e.target.closest(".when");
   stab(picked ? "select" : e.target.closest(".line, .sh") ? "send" : "go");
   if (picked) { hype(); burst(e.clientX, e.clientY, 40); }
@@ -138,7 +150,8 @@ function boom(c, rarity, caption) {
   $("#boom")?.remove();
   const lv = RANK[rarity], look = [0, 1, 2, 2, 3, 3][lv];
   const word = ["ドンッ！", "おっ！？", "激アツ！！", "超激アツ！！！", "神引き！！！", "神降臨！！！！"][lv];
-  stab(["hit", "hit", "sr", "sr", "ur", "ur"][lv]);
+  stab(["hit", "hit", "atsu", "atsu", "ur", "ur"][lv]);
+  if (lv >= 4) stab("atsu");
   const box = el("div", { id: "boom", class: "lv" + look + " " + rarity + (calm ? " calm" : "") },
     el("i", { class: "lines" }),
     look === 3 && !calm && el("p", { class: "wait" }, "……！？"),
@@ -306,7 +319,7 @@ function play(n, seed, demo, isEve) {
       if (!ready || stopped >= 3) return;
       if (stopped < 2) {
         stop(reels[stopped]);
-        if (stopped === 2) { note.textContent = "リーチ！！！！"; float("cutin", "リーチ！！！", 0, innerHeight * 0.34); beep(120, 1.2, "sawtooth", 0.12, 900); }
+        if (stopped === 2) { note.textContent = "リーチ！！！！"; float("cutin", "リーチ！！！", 0, innerHeight * 0.34); stab("reach"); }
         return;
       }
       ready = false; go.textContent = "たのむ……！！";
@@ -367,9 +380,9 @@ function play(n, seed, demo, isEve) {
 // ---------- 10枚から選ぶドパガキスクラッチ ----------
 // [確率%, 名前, レア度, そろうカード, ひとこと]
 const PRIZES = [
-  [4, "超絶大当たり", "LR", ["x8"], "今年の運、全部持ってった！！"],
+  [4, "超絶大当たり", "LR", ["x8", "y9"], "今年の運、全部持ってった！！"],
   [12, "大当たり", "UR", ["w2", "x2"], "脳汁ドバドバ！！"],
-  [24, "当たり", "SR", ["w1", "w3", "w6", "x5"], "ふつうに勝ち！！"],
+  [24, "当たり", "SR", ["w1", "w3", "w6", "x5", "y2", "y5", "y8"], "ふつうに勝ち！！"],
 ];
 const MISS = ["ハズレwww", "逆にすごい", "運をためてるだけ", "もう1枚いっとけ"];
 
@@ -439,7 +452,7 @@ function scratchOne(n, seed, demo, isEve, used, no) {
     const total = open.filter(Boolean).length;
     if (!reach && total < 8 && Object.values(count).includes(2)) {
       reach = true; note.textContent = "リーチ！！！！"; document.body.classList.add("hype");
-      float("cutin", "リーチ！！！", 0, innerHeight * 0.34); beep(120, 1.2, "sawtooth", 0.12, 900); shake();
+      float("cutin", "リーチ！！！", 0, innerHeight * 0.34); stab("reach"); shake();
     }
     if (total >= 8 || (t.win && count[t.win] === 3)) finish();
   };
@@ -477,7 +490,7 @@ function scratchOne(n, seed, demo, isEve, used, no) {
     };
     if (!p) { beep(400, 0.8, "sawtooth", 0.1, 90); shake(); later(result, 600); return; }
     // そろったマスを見せてから豪華演出。大当たり以上は爆踊りムービーも流す
-    flash("#fff200"); shake(); stab("sr");
+    flash("#fff200"); shake(); stab("atsu");
     for (let i = 0; i < 5; i++) later(() => burst(innerWidth * Math.random(), innerHeight * 0.35, 60), i * 160);
     const show1 = () => { boom("cards/" + t.win + ".webp", p[2], name + "！！"); result(); };
     later(() => { if (box.isConnected) p[2] === "SR" ? show1() : jackpot(n, seed, demo, isEve, show1); }, 1100);

@@ -7,7 +7,7 @@ const el = (tag, attrs = {}, ...kids) => {
   n.append(...kids.filter(Boolean));
   return n;
 };
-const TAG = "#爆アゲ運試し";
+const TAG = "#爆アゲ運試し #大晦日 #年末年始 #お正月";
 const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 function fit(g, text, y, size, color, max = 960) {
   do { g.font = `${size}px "Dela Gothic One", sans-serif`; size -= 4; } while (g.measureText(text).width > max && size > 24);
