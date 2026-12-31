@@ -436,10 +436,15 @@ function receiver(p, demo = false) {
   }
 }
 
+// 受け取った画面から、最初の画面に戻るボタン
+const home = el("button", { type: "button", id: "home", onclick: () => { history.pushState(null, "", location.pathname + location.search); route(); } }, "← 最初の画面に戻る");
+home.hidden = true;
+document.body.append(home);
 function route() {
   stopTimers(); stopMovie(); parts = []; bgm.pause(); sound.hidden = true;
   $("#sample")?.remove();
   const p = new URLSearchParams(location.hash.slice(1));
+  home.hidden = !p.get("t");
   p.get("t") ? receiver(p) : maker();
 }
 addEventListener("hashchange", route);

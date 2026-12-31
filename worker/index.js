@@ -240,8 +240,8 @@ async function hitApi(req, env) {
   return new Response(null, { status: 204 });
 }
 // ---------- お正月企画：開かれた・送った・共有した回数（名前などは保存しません） ----------
-const EV_KEY = /^(n|u)\.(view|recv|send|reply|share)\.(o|u|s|c|tap|p|d|sc|sl|mg|-)$/;
-const EV_DAILY_MAX = 700; // KV無料枠の書き込み（1日約1000回）を使い切って、記事の保存ができなくならないように
+const EV_KEY = /^(n|u)\.(view|recv|send|reply|share)\.(o|u|s|c|tap|p|d|sc|sl|mg|rd|tw|-)$/;
+const EV_DAILY_MAX = 500; // KV無料枠の書き込み（1日約1000回）を使い切って、記事の保存ができなくならないように
 async function evApi(req, env) {
   const done = () => new Response(null, { status: 204 });
   if (!env.BLOG) return done();
@@ -264,21 +264,24 @@ async function evApi(req, env) {
   return done();
 }
 // ---------- 福たたきのランキング（ニックネームと点数だけを保存） ----------
-const RANK_KEY = "rank:mole", RANK_KEEP = 20, RANK_SHOW = 10, RANK_MAX_SCORE = 5000, RANK_DAILY_WRITES = 200;
+const RANK_MAX = { mole: 5000, renda: 250, tower: 20000 }; // ゲームごとの点数の上限
+const RANK_KEEP = 20, RANK_SHOW = 10, RANK_DAILY_WRITES = 100;
 const RANK_NG = /https?|www|\.com|@|\d{5,}|死ね|しね|殺|ころす|きもい|キモい|ブス|ちんこ|まんこ|セックス|レイプ|ガイジ|fuck|shit|sex|nigg/i;
-const rankList = async (env) => (await env.BLOG.get(RANK_KEY, "json")) || { list: [], day: "", w: 0 };
+const rankList = async (env, g) => (await env.BLOG.get("rank:" + g, "json")) || { list: [], day: "", w: 0 };
 const rankPublic = (d) => d.list.slice(0, RANK_SHOW).map((x) => ({ n: x.n, s: x.s }));
 async function rankApi(req, env) {
   if (!env.BLOG) return json({ error: "ランキングは準備中です" }, 503);
-  if (req.method === "GET") return json({ top: rankPublic(await rankList(env)) });
+  const g = new URL(req.url).searchParams.get("g") || "mole";
+  if (!Object.hasOwn(RANK_MAX, g)) return json({ error: "not found" }, 404);
+  if (req.method === "GET") return json({ top: rankPublic(await rankList(env, g)) });
   const ua = req.headers.get("user-agent") || "", org = req.headers.get("origin");
   if (req.headers.get("x-hm") !== "1" || !ua || /bot|crawl|spider|headless|python|curl|wget/i.test(ua) || (org && new URL(org).host !== new URL(req.url).host)) return json({ error: "送れませんでした" }, 403);
   const body = await req.json().catch(() => ({}));
   const n = String(body.n || "").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, "").trim().slice(0, 8);
   const s = Math.floor(Number(body.s));
-  if (!n || !(s > 0 && s <= RANK_MAX_SCORE)) return json({ error: "名前か点数が正しくありません" }, 400);
+  if (!n || !(s > 0 && s <= RANK_MAX[g])) return json({ error: "名前か点数が正しくありません" }, 400);
   if (RANK_NG.test(n)) return json({ error: "その名前は使えません。別の名前にしてね" }, 400);
-  const d = await rankList(env);
+  const d = await rankList(env, g);
   const old = d.list.find((x) => x.n === n);
   const fits = d.list.length < RANK_KEEP || s > d.list[d.list.length - 1].s;
   if (fits && (!old || s > old.s)) { // 同じ名前は一番いい記録だけ
@@ -290,7 +293,7 @@ async function rankApi(req, env) {
     d.list.push({ n, s, id: [...crypto.getRandomValues(new Uint8Array(6))].map((b) => b.toString(16).padStart(2, "0")).join("") });
     d.list.sort((a, b) => b.s - a.s);
     d.list = d.list.slice(0, RANK_KEEP);
-    await env.BLOG.put(RANK_KEY, JSON.stringify(d), { expirationTtl: 86400 * 120 });
+    await env.BLOG.put("rank:" + g, JSON.stringify(d), { expirationTtl: 86400 * 120 });
   }
   const i = d.list.findIndex((x) => x.n === n && x.s === s);
   return json({ top: rankPublic(d), rank: i < 0 ? 0 : i + 1 });
@@ -331,8 +334,8 @@ async function api(req, env, url) {
   if (!(await isAuthed(req, env))) return json({ error: "ログインしてください" }, 401);
 
   if (p === "/api/stats") return statsApi(env, 30);
-  if (p === "/api/rank-list") return json({ list: (await rankList(env)).list });
-  if (p === "/api/rank-del") { const { id } = await req.json(); const d = await rankList(env); d.list = d.list.filter((x) => x.id !== id); await env.BLOG.put(RANK_KEY, JSON.stringify(d), { expirationTtl: 86400 * 120 }); return json({ ok: true }); }
+  if (p === "/api/rank-list") { const all = []; for (const g of Object.keys(RANK_MAX)) (await rankList(env, g)).list.forEach((x, i) => all.push({ ...x, g, i: i + 1 })); return json({ list: all }); }
+  if (p === "/api/rank-del") { const { id, g } = await req.json(); if (!Object.hasOwn(RANK_MAX, g)) return json({ error: "not found" }, 404); const d = await rankList(env, g); d.list = d.list.filter((x) => x.id !== id); await env.BLOG.put("rank:" + g, JSON.stringify(d), { expirationTtl: 86400 * 120 }); return json({ ok: true }); }
   if (p === "/api/posts") { const idx = await getIndex(env); return json({ posts: [...idx, ...seedList()].sort((a, b) => (a.updated < b.updated ? 1 : -1)) }); }
   if (p === "/api/post" && req.method === "GET") { const post = await env.BLOG.get("post:" + url.searchParams.get("id"), "json"); return json({ post }); }
   if (p === "/api/preview") { const d = await req.json(); const idx = await allPublished(env); const now = new Date().toISOString(); return json({ html: postHtml({ id: "pv", slug: "preview", title: d.title || "（タイトル）", body: d.body || "", excerpt: d.excerpt, tags: d.tags || [], cover: d.cover, created: now, updated: now }, idx, true) }); }

@@ -108,7 +108,7 @@ function stats(){
     }
     var ny=table("お正月企画（通常版）",[["ページを開いた","n","view"],["LINEで送った","n","send"],["受け取って開いた","n","recv"],["結果を知らせた","n","reply"],["ほかの人に共有","n","share"]])+
       table("お正月企画（裏モード）",[["ページを開いた","u","view"],["LINEで送った","u","send"],["受け取って開いた","u","recv"],["結果を知らせた","u","reply"],["ほかの人に共有","u","share"]])+
-      table("送られた種類",[["おみくじ","n","send","o"],["運勢","n","send","u"],["スクラッチ","n","send","s"],["カード開封","n","send","c"],["裏：10枚スクラッチ","u","send","sc"],["裏：連打ガチャ","u","send","tap"],["裏：ミームパック","u","send","p"],["裏：爆踊りDJ","u","send","d"],["裏：爆運スロット","u","send","sl"],["裏：福たたき","u","send","mg"]])+
+      table("送られた種類",[["おみくじ","n","send","o"],["運勢","n","send","u"],["スクラッチ","n","send","s"],["カード開封","n","send","c"],["裏：10枚スクラッチ","u","send","sc"],["裏：連打ガチャ","u","send","tap"],["裏：ミームパック","u","send","p"],["裏：爆踊りDJ","u","send","d"],["裏：爆運スロット","u","send","sl"],["裏：福たたき","u","send","mg"],["裏：連打王","u","send","rd"],["裏：福つみタワー","u","send","tw"]])+
       '<p class="hint">※「送った」「共有」はボタンが押された回数です（実際に送信されたかはLINE側のためわかりません）。ログイン中の自分の操作は数えません。数え始めるのは、この機能を公開した後からです。多い日は1日700件で数えるのを止めます。</p>';
     h=h.replace('<div class="card">',ny+'<div class="card">');
     function top(isBlog,title){
@@ -122,7 +122,7 @@ function stats(){
     }
     h+=top(true,"よく見られているブログ記事")+top(false,"よく見られているそのほかのページ");
     h+='<p class="hint">※おおよその数です。ログインしている自分のアクセスや、検索エンジンなどのロボットは数えません。数え始めたのは、この機能を公開した日からです。</p>';
-    h+='<div class="card"><b>福たたきのランキング</b><div id="rk"><p class="hint">読み込み中…</p></div><p class="hint">不適切な名前は「消す」で削除できます。</p></div>';
+    h+='<div class="card"><b>ゲームのランキング</b><div id="rk"><p class="hint">読み込み中…</p></div><p class="hint">不適切な名前は「消す」で削除できます。</p></div>';
     app.innerHTML=h;
     ranking();
     $("#bk").onclick=function(){list()};
@@ -132,8 +132,8 @@ function ranking(){
   api("/api/rank-list").then(function(r){
     var box=$("#rk");if(!box)return;
     var a=r.list||[];
-    box.innerHTML=a.length?a.map(function(x,i){return '<div class="row" style="flex-wrap:nowrap;justify-content:space-between;margin:6px 0;font-size:.9rem"><span>'+(i+1)+'位　'+esc(x.n)+'　'+Number(x.s)+'点</span><button class="btn sm red" data-r="'+esc(x.id)+'">消す</button></div>'}).join(""):'<p class="hint">まだ記録がありません。</p>';
-    [].forEach.call(box.querySelectorAll("[data-r]"),function(b){b.onclick=function(){if(confirm("この記録を消します。元に戻せません。よろしいですか？"))api("/api/rank-del",{id:b.getAttribute("data-r")}).then(ranking)}});
+    box.innerHTML=a.length?a.map(function(x,i){var gn={mole:"福たたき",renda:"連打王",tower:"タワー"}[x.g]||"";return '<div class="row" style="flex-wrap:nowrap;justify-content:space-between;margin:6px 0;font-size:.9rem"><span>'+gn+' '+Number(x.i)+'位　'+esc(x.n)+'　'+Number(x.s)+'</span><button class="btn sm red" data-r="'+esc(x.id)+'" data-g="'+esc(x.g)+'">消す</button></div>'}).join(""):'<p class="hint">まだ記録がありません。</p>';
+    [].forEach.call(box.querySelectorAll("[data-r]"),function(b){b.onclick=function(){if(confirm("この記録を消します。元に戻せません。よろしいですか？"))api("/api/rank-del",{id:b.getAttribute("data-r"),g:b.getAttribute("data-g")}).then(ranking)}});
   });
 }
 function sum7u(ds){var t=0;for(var i=0;i<7&&i<ds.length;i++)t+=ds[i].u;return t}

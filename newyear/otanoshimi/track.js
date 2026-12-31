@@ -4,7 +4,7 @@
 const ura = /\/ura\//.test(location.pathname);
 if (new URLSearchParams(location.search).has("test") || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
 const mode = ura ? "u" : "n";
-const typeOf = (p) => (ura ? ({ p: "p", d: "d", s: "sc", l: "sl", m: "mg" }[p.get("g")] || "tap") : ({ o: "o", u: "u", s: "s", c: "c" }[p.get("t")] || "o"));
+const typeOf = (p) => (ura ? ({ p: "p", d: "d", s: "sc", l: "sl", m: "mg", r: "rd", w: "tw" }[p.get("g")] || "tap") : ({ o: "o", u: "u", s: "s", c: "c" }[p.get("t")] || "o"));
 const send = (action, type) => {
   try { fetch("/api/ev", { method: "POST", headers: { "content-type": "application/json", "x-hm": "1" }, body: JSON.stringify({ e: mode + "." + action + "." + (type || "-") }), keepalive: true }).catch(() => {}); } catch (e) { /* 数えられなくても遊びには影響なし */ }
 };

@@ -145,3 +145,5 @@ header::before{content:"";position:absolute;inset:-14px -20px;z-index:-1;backgro
 .scratch-zone{margin:0 -14px;padding:4px 14px 18px;touch-action:none;overscroll-behavior:contain}
 .scratch-zone.done{touch-action:auto}
 .scratch-zone:not(.done) .scratch{touch-action:none}
+
+#home{position:fixed;z-index:20;left:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:8px 14px;border:1px solid var(--kin);border-radius:99px;background:rgba(30,0,4,.88);color:var(--kin-l);font:inherit;font-size:.78rem}
