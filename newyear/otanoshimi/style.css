@@ -101,3 +101,19 @@ header::before{content:"";position:absolute;inset:-14px -20px;z-index:-1;backgro
 .gift .atena{left:22%;right:22%;bottom:3%;border-radius:99px;background:rgba(255,253,246,.94);box-shadow:0 0 0 1px var(--kin)}
 .cheer{white-space:pre-line}
 #sound{right:18px;white-space:nowrap}
+.ura{display:block;width:34px;height:34px;margin:22px auto 0;border:1px solid var(--kin);border-radius:6px;color:var(--kin);font-size:.9rem;line-height:32px;text-decoration:none;opacity:.45}
+#movie{overflow:hidden}
+#movie::before{content:"";position:absolute;inset:-40px;background:url(img/poster.jpg) center/cover;filter:blur(28px) brightness(.55)}
+#movie video{position:relative;object-fit:contain}
+#sample{z-index:15}
+.deck{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.deck button{aspect-ratio:3/4;border:0;border-radius:6px;font-family:"Yuji Syuku",serif;font-size:2.4rem;color:#6e0a14;background:var(--foil);background-size:220% 100%;box-shadow:inset 0 0 0 4px rgba(255,248,210,.7),inset 0 0 0 6px rgba(120,80,10,.45),0 10px 18px rgba(0,0,0,.5);animation:shine 4s linear infinite,rise .6s both;transition:transform .25s}
+.deck button:nth-child(3n+2){animation-delay:.4s,.1s}.deck button:nth-child(3n){animation-delay:.8s,.2s}
+.deck button:active,.deck button:hover{transform:translateY(-6px) rotate(-2deg)}
+.deck.open button{font-size:1rem;line-height:1.5;background:#f6edd8;color:var(--ink);animation:none}
+.deck.open button.mine{background:var(--foil);box-shadow:0 0 0 3px #fff6cf,0 0 22px #fbeab0}
+.deck.open small{display:block;font-size:.66rem;color:var(--beni)}
+.when{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.when button{padding:10px 4px;font:inherit;font-size:.9rem;color:var(--kin);background:rgba(0,0,0,.3);border:1px solid var(--kin);border-radius:8px}
+.when small{display:block;font-size:.66rem;opacity:.85}
+.when button[aria-pressed="true"]{color:#4a0710;background:var(--foil)}

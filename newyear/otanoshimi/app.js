@@ -162,7 +162,11 @@ let stopMovie = () => {};
 
 // ---------- 贈る画面 ----------
 let chosen = "o", draft = "";
+// 元日より前は「年末の運試し」（すぐ開ける）も贈れる
+let eve = Date.now() < OPEN;
+const typeName = (k, isEve) => (isEve && k === "u" ? "来年の運勢" : TYPES[k].name);
 function maker() {
+  const early = Date.now() < OPEN, isEve = early && eve;
   const seed = Math.random().toString(36).slice(2, 8);
   const to = el("input", { class: "field", maxlength: "12", placeholder: "相手の下の名前（なくても送れます）", "aria-label": "相手の下の名前", autocomplete: "off" });
   const from = el("input", { class: "field", maxlength: "12", placeholder: "あなたの下の名前", "aria-label": "あなたの下の名前", autocomplete: "off" });
@@ -173,15 +177,17 @@ function maker() {
   const message = () => {
     const [n, f] = names();
     const p = new URLSearchParams({ t: chosen, r: seed });
+    if (isEve) p.set("e", "1");
     if (n) p.set("n", n);
     if (f) p.set("f", f);
-    return `${n ? n + "さんへ\n" : ""}あけましておめでとう。\n【${TYPES[chosen].name}】を贈ります。開けてみてね（無料）。${f ? "\n" + f + "より" : ""}\n${pageUrl()}#${p}`;
+    const body = isEve ? `今年もありがとう。\n来年の運試し【${typeName(chosen, true)}】を贈ります。今すぐ開けられるよ（無料）。` : `あけましておめでとう。\n【${TYPES[chosen].name}】を贈ります。開けてみてね（無料）。`;
+    return `${n ? n + "さんへ\n" : ""}${body}${f ? "\n" + f + "より" : ""}\n${pageUrl()}#${p}`;
   };
   const send = el("a", { class: "btn line", target: "_blank", rel: "noopener", onclick: () => { store.set("hm_from", names()[1]); fanfare(); foil(70); } }, "LINEで無料で贈る");
   const refresh = () => send.setAttribute("href", lineUrl(message()));
   const tiles = Object.entries(TYPES).map(([k, t]) => el("button", { type: "button", "data-k": k, "aria-pressed": k === chosen, onclick: () => {
     chosen = k; tiles.forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === k)); koto(k === "o" ? 587.3 : k === "u" ? 659.3 : 784); refresh();
-  } }, el("img", { src: t.img, alt: "" }), t.name));
+  } }, el("img", { src: t.img, alt: "" }), typeName(k, isEve)));
   to.oninput = from.oninput = () => { draft = to.value; store.set("hm_from", cleanName(from.value)); refresh(); };
   refresh();
   const video = el("video", { src: "img/open.mp4#t=2", poster: "img/poster.jpg", muted: "", loop: "", playsinline: "", autoplay: "" });
@@ -190,15 +196,17 @@ function maker() {
   const addFrom = el("button", { type: "button", onclick: () => { from.hidden = false; addFrom.hidden = true; from.focus(); } }, "自分の名前を添える");
   addFrom.hidden = !from.hidden;
   show(
-    el("header", {}, el("p", { class: "badge" }, "無料で送れる・登録不要"), el("h1", { class: "foil" }, "迎春の贈りもの"), el("p", { class: "sub" }, "今年の新年のあいさつは、遊べる贈りもので")),
+    el("header", {}, el("p", { class: "badge" }, "無料で送れる・登録不要"), el("h1", { class: "foil" }, isEve ? "年末の運試し" : "迎春の贈りもの"), el("p", { class: "sub" }, isEve ? "年が明ける前に、来年の運を引いてもらおう" : "今年の新年のあいさつは、遊べる贈りもので")),
+    early && el("div", { class: "when", role: "group", "aria-label": "贈る時期" }, ...[[true, "年末の運試し", "今すぐ開ける"], [false, "お正月のあいさつ", "元日に開く"]].map(([v, label, note]) => el("button", { type: "button", "aria-pressed": v === eve, onclick: () => { eve = v; maker(); } }, label, el("small", {}, note)))),
     el("button", { type: "button", class: "stage", onclick: () => sample(names()) }, video, el("span", {}, "見本を見る（受け取る人の画面）")),
     el("div", {},
-      el("p", { class: "rule" }, "新年のあいさつをしよう"), el("div", { class: "tiles" }, ...tiles),
+      el("p", { class: "rule" }, isEve ? "来年の運を試してもらおう" : "新年のあいさつをしよう"), el("div", { class: "tiles" }, ...tiles),
       to, from, send,
       el("p", { class: "cheer" }, "ひさしぶりの人にも、いつもの人にも。\n無料で、ひと押しで届きます。"),
       el("div", { class: "links" }, addFrom, copy),
-      el("p", { class: "fine" }, "相手が開けられるのは 1月1日から7日まで。名前は送るリンクの中にだけ入り、当サイトには保存されません。")),
+      el("p", { class: "fine" }, (isEve ? "相手は今すぐ開けられます（1月7日まで）。" : "相手が開けられるのは 1月1日から7日まで。") + "名前は送るリンクの中にだけ入り、当サイトには保存されません。")),
     el("div", { class: "links" }, el("a", { href: "/newyear/" }, "お正月スタンプ特集へ")),
+    el("a", { class: "ura", href: "ura/" + (TEST ? "?test=1" : ""), "aria-label": "裏モード" }, "裏"),
   );
   video.play().catch(() => {});
 }
@@ -208,7 +216,9 @@ function sample([n, f]) {
   history.pushState({ demo: true }, "", location.href);
   const bar = el("div", { id: "sample" }, "これは見本です（本番の結果は別）", el("button", { type: "button", onclick: () => history.back() }, "戻る"));
   document.body.append(bar);
-  receiver(new URLSearchParams({ t: chosen, n: n || "はるか", f: f || "ゆうき", r: "sample" }), true);
+  const p = new URLSearchParams({ t: chosen, n: n || "はるか", f: f || "ゆうき", r: "sample" });
+  if (eve && Date.now() < OPEN) p.set("e", "1");
+  receiver(p, true);
 }
 
 // ---------- 受け取る画面 ----------
@@ -216,14 +226,15 @@ function receiver(p, demo = false) {
   const type = TYPES[p.get("t")] ? p.get("t") : "o";
   const n = cleanName(p.get("n")), f = cleanName(p.get("f"));
   const r = rng([type, n, f, p.get("r") || ""].join("|"));
+  const isEve = p.get("e") === "1";
   const who = n ? n + "さん" : "あなた";
-  const head = () => el("header", {}, el("h1", { class: "foil name" }, n ? n + "さんへ" : "謹賀新年"), el("p", { class: "sub" }, f ? f + "さんからの贈りものです" : "新年の贈りものです"));
-  const sendToo = () => el("button", { type: "button", class: "btn", onclick: () => { chosen = type; history.pushState(null, "", location.pathname + location.search); route(); } }, demo ? "この贈りものを無料で送る" : f ? "お返しを無料で贈る" : "わたしも無料で贈る");
-  const invite = () => el("p", { class: "cheer" }, demo ? "大切な人に、新年のあいさつをしませんか。" : "あなたも、新年のあいさつをしよう。");
+  const head = () => el("header", {}, el("h1", { class: "foil name" }, n ? n + "さんへ" : isEve ? "年末の運試し" : "謹賀新年"), el("p", { class: "sub" }, (f ? f + "さんからの" : "") + (isEve ? "来年の運試しです" : f ? "贈りものです" : "新年の贈りものです")));
+  const sendToo = () => el("button", { type: "button", class: "btn", onclick: () => { chosen = type; eve = isEve; history.pushState(null, "", location.pathname + location.search); route(); } }, demo ? "この贈りものを無料で送る" : f ? "お返しを無料で贈る" : "わたしも無料で贈る");
+  const invite = () => el("p", { class: "cheer" }, isEve ? (demo ? "大切な人にも、来年の運試しを。" : "あなたも、来年の運試しを贈ろう。") : demo ? "大切な人に、新年のあいさつをしませんか。" : "あなたも、新年のあいさつをしよう。");
 
   const now = Date.now();
   if (!demo && !TEST && now >= CLOSE) return show(head(), el("div", { class: "paper" }, el("h2", {}, "今年の受付は終了しました"), el("p", {}, "開けられるのは1月7日まででした。また来年お楽しみに。")), el("a", { class: "btn", href: "/newyear/" }, "お正月特集を見る"));
-  if (!demo && !TEST && now < OPEN) {
+  if (!demo && !TEST && !isEve && now < OPEN) {
     const clock = el("p", { class: "kuji small" });
     const left = () => {
       const s = Math.ceil((OPEN - Date.now()) / 1000);
@@ -232,14 +243,14 @@ function receiver(p, demo = false) {
       clock.textContent = (d ? d + "日 " : "") + [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].map((v) => String(v).padStart(2, "0")).join(":");
       later(left, 1000);
     };
-    show(head(), gift(null), el("div", { class: "paper" }, el("h2", {}, "元日の0時にひらきます"), clock), el("button", { type: "button", class: "btn ghost", onclick: () => { chosen = type; sample(["", ""]); } }, "それまで見本で楽しむ"));
+    show(head(), gift(null), el("div", { class: "paper" }, el("h2", {}, "元日の0時にひらきます"), clock), el("button", { type: "button", class: "btn ghost", onclick: () => { chosen = type; eve = false; sample(["", ""]); } }, "それまで見本で楽しむ"));
     return left();
   }
 
   show(head(), gift(() => movie(play)), el("p", { class: "sub" }, "包みに触れてひらく（音が出ます）"));
 
   function gift(onopen) {
-    const g = el("button", { type: "button", class: "gift", "aria-label": "贈りものをひらく" }, el("img", { src: "img/noshi.webp", alt: "" }), el("span", { class: "omote" }, "迎春"), el("span", { class: "atena" }, TYPES[type].name));
+    const g = el("button", { type: "button", class: "gift", "aria-label": "贈りものをひらく" }, el("img", { src: "img/noshi.webp", alt: "" }), el("span", { class: "omote" }, isEve ? "運試" : "迎春"), el("span", { class: "atena" }, typeName(type, isEve)));
     if (onopen) g.onclick = () => {
       g.onclick = null; g.classList.add("opening"); music(); drum(0, 160, 55, 0.6, 0.5);
       const b = g.getBoundingClientRect(); foil(90, b.left + b.width / 2, b.top + b.height / 2);
@@ -248,7 +259,7 @@ function receiver(p, demo = false) {
     return g;
   }
   function result(level, main, text) {
-    const share = !demo && f && el("a", { class: "btn line", target: "_blank", rel: "noopener", href: lineUrl(`${f}さん、ありがとう。\n${TYPES[type].name}の結果は「${text}」でした。\nあなたもどうぞ。\n${pageUrl()}`) }, "結果をLINEで知らせる");
+    const share = !demo && f && el("a", { class: "btn line", target: "_blank", rel: "noopener", href: lineUrl(`${f}さん、ありがとう。\n${typeName(type, isEve)}の結果は「${text}」でした。\nあなたもどうぞ。\n${pageUrl()}`) }, "結果をLINEで知らせる");
     show(head(), main, el("div", {}, share, invite(), sendToo(), el("div", { class: "links" }, el("a", { href: "/newyear/" }, "お正月スタンプ特集へ"))));
     fanfare(); celebrate(level);
   }
@@ -282,7 +293,16 @@ function receiver(p, demo = false) {
     });
   }
   function scratch() {
-    const [rank, name, msg, w] = weighted(r, PRIZE, (x) => x[3]);
+    // 9枚の中身はリンクごとに並びが決まる。選んだ1枚が自分の結果
+    const deck = [0, 1, 2, 2, 3, 3, 4, 4, 4];
+    for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+    const cards = deck.map((_, i) => el("button", { type: "button", "aria-label": i + 1 + "枚目を選ぶ", onclick: () => { koto(587.3); koto(880, 0.1); peel(deck, i); } }, "福"));
+    show(head(), el("p", { class: "rule" }, "運試し 一枚だけ選んで"), el("div", { class: "deck" }, ...cards), el("p", { class: "sub" }, "特賞は九枚のうち一枚"));
+  }
+  function peel(deck, chosenCard) {
+    const [rank, name, msg] = PRIZE[deck[chosenCard]];
+    const w = deck[chosenCard] < 2 ? 1 : 30;
+    const others = () => el("div", {}, el("p", { class: "rule" }, "ほかの札の中身"), el("div", { class: "deck open" }, ...deck.map((k, i) => el("button", { type: "button", class: i === chosenCard ? "mine" : "", disabled: "" }, el("small", {}, PRIZE[k][0]), PRIZE[k][1]))));
     const cover = el("canvas", { "aria-label": "指でこすって削る" });
     const box = el("div", { class: "scratch" }, el("div", { class: "prize" }, el("small", {}, rank), el("b", {}, name), el("p", {}, msg)), cover);
     let done = false, down = false, last = null, sound = 0;
@@ -290,7 +310,7 @@ function receiver(p, demo = false) {
     const reveal = () => {
       if (done) return; done = true; cover.style.opacity = 0; cover.style.pointerEvents = "none";
       const share = !demo && f && el("a", { class: "btn line", target: "_blank", rel: "noopener", href: lineUrl(`${f}さん、ありがとう。\n福けずりは「${rank} ${name}」でした。\nあなたもどうぞ。\n${pageUrl()}`) }, "結果をLINEで知らせる");
-      after.replaceChildren(...[share, invite(), sendToo()].filter(Boolean)); fanfare(); celebrate(w < 20 ? 3 : 2);
+      after.replaceChildren(...[others(), share, invite(), sendToo()].filter(Boolean)); fanfare(); celebrate(w < 20 ? 3 : 2);
     };
     const all = el("button", { type: "button", onclick: reveal }, "一度にひらく");
     after.append(el("div", { class: "links" }, all));
