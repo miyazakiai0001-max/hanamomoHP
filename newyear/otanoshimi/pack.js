@@ -20,10 +20,10 @@ function rng(seed) {
 const ORDER = { N: 0, R: 1, SR: 2, UR: 3 };
 // 5枚目は R 以上が確定
 const ODDS = [["N", 62], ["R", 28], ["SR", 8], ["UR", 2]], LAST = [["R", 60], ["SR", 28], ["UR", 12]];
-function draw(cards, seed) {
+function draw(cards, seed, first = ODDS, last = LAST) {
   const r = rng(seed);
   return [0, 1, 2, 3, 4].map((i) => {
-    const odds = i === 4 ? LAST : ODDS;
+    const odds = i === 4 ? last : first;
     let x = r() * odds.reduce((s, o) => s + o[1], 0);
     const rare = odds.find((o) => (x -= o[1]) < 0)[0];
     const pool = cards.filter((c) => c[1] === rare);
@@ -31,8 +31,9 @@ function draw(cards, seed) {
     return { img, rarity, name, text, meme };
   });
 }
-// o: cards, base, seed, names(3つのパック名), alive(), sfx(kind), party(level), done(best, list) → 下に置く要素
+// o: cards, base, seed, order・odds（レア度を増やすとき）, names(3つのパック名), alive(), sfx(kind), party(level), done(best, list) → 下に置く要素
 function start(box, o) {
+  const order = o.order || ORDER;
   const put = (...k) => { box.replaceChildren(...k.filter(Boolean)); scrollTo(0, 0); };
   const face = (c, small) => el("div", { class: "pk-face " + c.rarity + (small ? " small" : "") },
     el("b", { class: "pk-rare" }, c.rarity), c.meme && !small && el("em", { class: "pk-meme" }, c.meme), el("img", { src: o.base + c.img + ".webp", alt: "", draggable: "false" }),
@@ -48,7 +49,7 @@ function start(box, o) {
     let from = null, done = false;
     const open = () => {
       if (done) return; done = true; o.sfx("tear"); pack.classList.add("torn");
-      setTimeout(() => o.alive(box) && reveal(draw(o.cards, o.seed + "|" + i), 0), 650);
+      setTimeout(() => o.alive(box) && reveal(draw(o.cards, o.seed + "|" + i, ...(o.odds || [])), 0), 650);
     };
     pack.onpointerdown = (e) => { from = e.clientX; pack.setPointerCapture(e.pointerId); };
     pack.onpointermove = (e) => {
@@ -61,7 +62,7 @@ function start(box, o) {
     put(el("p", { class: "pk-guide" }, "上を横になぞって開封（タップでもOK）"), pack);
   }
   function reveal(list, i) {
-    const c = list[i], high = ORDER[c.rarity];
+    const c = list[i], high = order[c.rarity];
     const back = el("div", { class: "pk-back", tabindex: "0", role: "button", "aria-label": "カードをめくる" }, el("span", {}, "福"));
     const card = el("div", { class: "pk-card r" + high }, face(c), back);
     const guide = el("p", { class: "pk-guide" }, "そっとずらして のぞいてみて");
@@ -94,8 +95,8 @@ function start(box, o) {
     put(el("p", { class: "pk-count" }, `${i + 1} / 5`), card, guide);
   }
   function finish(list) {
-    const best = list.reduce((a, c) => (ORDER[c.rarity] > ORDER[a.rarity] ? c : a));
-    o.sfx("end"); o.party(ORDER[best.rarity]);
+    const best = list.reduce((a, c) => (order[c.rarity] > order[a.rarity] ? c : a));
+    o.sfx("end"); o.party(order[best.rarity]);
     put(el("p", { class: "pk-guide" }, "今回のいちばん"), el("div", { class: "pk-best" }, face(best)), el("div", { class: "pk-grid" }, ...list.map((c) => face(c, true))), ...[].concat(o.done(best, list)));
   }
   choose();

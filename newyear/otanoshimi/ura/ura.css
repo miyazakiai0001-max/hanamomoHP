@@ -121,3 +121,34 @@ h1.first{animation:flow 2s linear infinite}
 @keyframes gone{0%{transform:scale(.6)}85%{transform:scale(1.5);opacity:1}100%{opacity:0}}
 .pk-meme{position:absolute;z-index:1;left:4px;right:4px;top:40px;font-style:normal;font-size:1.3rem;line-height:1.3;color:#fff;text-align:center;-webkit-text-stroke:5px #000;paint-order:stroke fill}
 .shares.hot{border-style:solid;box-shadow:0 0 36px #fff200;animation:beat .4s 6 alternate}
+/* 増やしたレア度 */
+body .pk-card.r3{--glow:170,90,255}body .pk-card.r4{--glow:255,80,220}body .pk-card.r5{--glow:255,240,0}
+body .pk-card.r4,body .pk-card.r5{box-shadow:0 0 calc(var(--peek) * 46px) calc(var(--peek) * 12px) rgba(var(--glow),var(--peek))}
+body .pk-card.r4.open,body .pk-card.r5.open{box-shadow:0 0 46px 14px rgba(var(--glow),.95)}
+body .pk-face.SSR{border-color:#9b4dff;background:linear-gradient(160deg,#fff,#d9b8ff 60%,#f4e8ff)}
+body .pk-face.LR{border-color:#fff200;color:#fff200;background:linear-gradient(120deg,#000,#5a3a00,#000,#5a3a00,#000);background-size:300% 100%;animation:pkholo 1.6s linear infinite}
+body .pk-face.LR .pk-name,body .pk-face.LR .pk-text,body .pk-face.LR .pk-rare{color:#fff200}
+#boom.SSR{background:radial-gradient(circle,#b14dff,#1c0040 75%)}
+#boom.LR{background:radial-gradient(circle,#8a6a00,#000 75%)}
+#boom.LR img{border-color:#fff200;box-shadow:0 0 80px 20px #fff200}
+.card .got{display:block;width:min(72%,260px);margin:6px auto;border:5px solid #fff;border-radius:14px;box-shadow:0 0 26px #fff200}
+/* 10枚スクラッチ */
+.when.four{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tickets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.ticket{height:70px;border:4px solid #fff;border-radius:12px;font:inherit;font-size:1.3rem;color:#14002b;background:linear-gradient(120deg,#fff200,#ff9ed2);box-shadow:0 5px 0 #000;cursor:pointer}
+.ticket.t1{background:linear-gradient(120deg,#9fe8ff,#fff)}.ticket.t2{background:linear-gradient(120deg,#c6ff8f,#fff200)}
+.ticket.t3{background:linear-gradient(120deg,#ff9ed2,#d9b8ff)}.ticket.t4{background:linear-gradient(120deg,#ffc36b,#fff6a8)}
+.ticket:active{transform:translateY(4px);box-shadow:0 1px 0 #000}
+.ticket:disabled{opacity:.35;cursor:default;box-shadow:none}
+.uzone{margin:0 -14px;padding:6px 14px 18px;touch-action:none;overscroll-behavior:contain}
+.uzone.done{touch-action:auto}
+.uscratch{position:relative;width:100%;aspect-ratio:1;border:6px solid #fff200;border-radius:16px;overflow:hidden;background:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.uscratch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transition:opacity .6s}
+.uzone.done canvas{touch-action:auto}
+.ugrid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px;padding:4px}
+.ugrid span{min-height:0;border-radius:8px;overflow:hidden}
+.ugrid img{display:block;width:100%;height:100%;object-fit:cover}
+.ugrid span.match{box-shadow:0 0 0 5px #ff2e93,0 0 26px #fff200;z-index:1;animation:beat .3s ease-in-out infinite alternate}
+.ugrid span.dim{filter:brightness(.45)}
+.uresult{font-size:2rem;margin:10px 0}
+.uresult.win{font-size:min(3.2rem,13vw);color:#fff200;-webkit-text-stroke:6px #000;paint-order:stroke fill;animation:beat .4s ease-in-out infinite alternate}

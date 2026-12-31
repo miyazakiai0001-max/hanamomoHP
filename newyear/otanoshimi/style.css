@@ -136,3 +136,7 @@ header::before{content:"";position:absolute;inset:-14px -20px;z-index:-1;backgro
 .share>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .share>div>*{display:block;padding:12px 4px;border:1px solid rgba(255,255,255,.6);border-radius:8px;font:inherit;font-size:.84rem;font-weight:700;color:#fff;text-decoration:none;cursor:pointer}
 .share .ln{background:#05a648}.share .x{background:#000}.share .cp{background:#a3122b}.share .ot{background:#2456a8}
+/* 削る枠のまわりは、指でこすっても画面が動かない */
+.scratch-zone{margin:0 -14px;padding:4px 14px 18px;touch-action:none;overscroll-behavior:contain}
+.scratch-zone.done{touch-action:auto}
+.scratch-zone:not(.done) .scratch{touch-action:none}

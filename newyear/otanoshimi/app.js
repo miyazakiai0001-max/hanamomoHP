@@ -367,14 +367,17 @@ function receiver(p, demo = false) {
     const box = el("div", { class: "scratch silver" }, grid, cover);
     let done = false, down = false, last = null, sound = 0;
     const after = el("div", {});
+    // 削っている間、画面が一緒に動かないようにする（枠の少し外に指が出ても止める）
+    const zone = el("div", { class: "scratch-zone" }, box);
+    for (const type of ["touchstart", "touchmove"]) zone.addEventListener(type, (e) => { if (!done && e.cancelable) e.preventDefault(); }, { passive: false });
     const reveal = () => {
       if (done) return; done = true; cover.style.opacity = 0; cover.style.pointerEvents = "none";
       const share = !demo && f && el("a", { class: "btn line", target: "_blank", rel: "noopener", href: lineUrl(`${f}さん、ありがとう。\nスクラッチは「${headline}${win ? " " + luck : ""}」でした。\nあなたもどうぞ。\n${pageUrl()}`) }, "結果をLINEで知らせる");
-      box.classList.add("done"); after.replaceChildren(...[verdict, share, invite(), sendToo(), !demo && shareBox("ほかの人にもシェア！")].filter(Boolean)); fanfare(); celebrate(w < 20 ? 3 : 2);
+      box.classList.add("done"); zone.classList.add("done"); after.replaceChildren(...[verdict, share, invite(), sendToo(), !demo && shareBox("ほかの人にもシェア！")].filter(Boolean)); fanfare(); celebrate(w < 20 ? 3 : 2);
     };
     const all = el("button", { type: "button", onclick: reveal }, "一度にひらく");
     after.append(el("div", { class: "links" }, all));
-    show(head(), el("p", { class: "rule" }, "銀を指でけずる"), box, after, el("p", { class: "fine" }, "お楽しみ用です。実際の賞品や金銭はもらえません。"), el("div", { class: "tool mini" }, el("img", { src: TYPES.s.img, alt: "" })));
+    show(head(), el("p", { class: "rule" }, "銀を指でけずる"), zone, after, el("p", { class: "fine" }, "お楽しみ用です。実際の賞品や金銭はもらえません。"), el("div", { class: "tool mini" }, el("img", { src: TYPES.s.img, alt: "" })));
     const w0 = (cover.width = 600), h0 = (cover.height = 600), g = cover.getContext("2d");
     const grad = g.createLinearGradient(0, 0, w0, h0);
     ["#7d838c", "#e9edf2", "#a5acb6", "#ffffff", "#8b929c", "#cfd4db"].forEach((c, i) => grad.addColorStop(i / 5, c));
@@ -382,15 +385,24 @@ function receiver(p, demo = false) {
     for (let i = 0; i < 2600; i++) { g.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,.55)" : "rgba(60,65,75,.25)"; g.fillRect(Math.random() * w0, Math.random() * h0, 3, 3); }
     g.strokeStyle = "rgba(70,76,88,.3)"; g.lineWidth = 2;
     for (let y = 40; y < h0 + 60; y += 34) for (let x = (y / 34) % 2 ? 0 : 40; x < w0 + 40; x += 80) for (const rad of [38, 26, 14]) { g.beginPath(); g.arc(x, y, rad, Math.PI, 0); g.stroke(); }
-    g.fillStyle = "#3c424d"; g.textAlign = "center"; g.font = '70px "Yuji Syuku", serif'; g.fillText("ここをけずる", w0 / 2, h0 / 2 + 24);
-    g.globalCompositeOperation = "destination-out"; g.strokeStyle = "#000"; g.lineWidth = 80; g.lineCap = "round";
+    // 削る目安の線（マスの区切りと、こする場所の点線）
+    for (const [color, width] of [["rgba(60,66,78,.85)", 12], ["#fff", 4]]) {
+      g.strokeStyle = color; g.lineWidth = width;
+      for (const p of [200, 400]) { g.beginPath(); g.moveTo(p, 0); g.lineTo(p, h0); g.moveTo(0, p); g.lineTo(w0, p); g.stroke(); }
+    }
+    g.strokeStyle = "rgba(60,66,78,.8)"; g.lineWidth = 5; g.setLineDash([14, 10]);
+    for (let i = 0; i < 9; i++) g.strokeRect((i % 3) * 200 + 24, Math.floor(i / 3) * 200 + 24, 152, 152);
+    g.setLineDash([]);
+    g.fillStyle = "#3c424d"; g.textAlign = "center"; g.font = '46px "Yuji Syuku", serif';
+    for (let i = 0; i < 9; i++) g.fillText("けずる", (i % 3) * 200 + 100, Math.floor(i / 3) * 200 + 116);
+    g.globalCompositeOperation = "destination-out"; g.strokeStyle = "#000"; g.lineWidth = 100; g.lineCap = "round";
     const pos = (e) => { const b = cover.getBoundingClientRect(); return [(e.clientX - b.left) * w0 / b.width, (e.clientY - b.top) * h0 / b.height]; };
     const rub = (e) => {
       const [x, y] = pos(e); g.beginPath(); g.moveTo(...(last || [x, y])); g.lineTo(x + 0.1, y); g.stroke(); last = [x, y];
       foil(2, e.clientX, e.clientY);
       if (Date.now() - sound > 90) { sound = Date.now(); drum(0, 2400, 900, 0.03, 0.05); }
     };
-    const check = () => { const d = g.getImageData(0, 0, w0, h0).data; let c = 0, t = 0; for (let i = 3; i < d.length; i += 64) { t++; if (d[i] === 0) c++; } if (c / t > 0.55) reveal(); };
+    const check = () => { const d = g.getImageData(0, 0, w0, h0).data; let c = 0, t = 0; for (let i = 3; i < d.length; i += 64) { t++; if (d[i] === 0) c++; } if (c / t > 0.45) reveal(); };
     cover.onpointerdown = (e) => { down = true; last = null; cover.setPointerCapture(e.pointerId); rub(e); };
     cover.onpointermove = (e) => { if (down) rub(e); };
     cover.onpointerup = cover.onpointercancel = () => { down = false; check(); };
