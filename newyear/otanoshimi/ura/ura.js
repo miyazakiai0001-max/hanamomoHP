@@ -104,19 +104,16 @@ function beep(f, len = 0.08, type = "square", vol = 0.08, to = f) {
     o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len);
   } catch (e) { /* 音が出せない端末 */ }
 }
-// ボタンを押すたびに鳴る音（クラブのノリ）
-let stabs = 0;
-function stab() {
-  const root = [220, 262, 294, 330][stabs++ % 4];
-  beep(150, 0.18, "sine", 0.5, 45);
-  [1, 1.26, 1.5, 2].forEach((m, i) => beep(root * m, 0.16, "sawtooth", 0.07, root * m * (i === 3 ? 2 : 1.02)));
-  beep(900, 0.22, "square", 0.05, 2600);
-}
-function hype() { if (bgm.paused) { bgm.volume = 0.6; bgm.play().catch(() => {}); } mute.hidden = false; }
+// ボタンを押すたびに鳴る音。音声ファイルなので、iPhoneのマナーモードでも鳴りやすい
+const SE = {};
+for (const k of ["select", "send", "go"]) { SE[k] = new Audio("se/" + k + ".wav"); SE[k].preload = "auto"; }
+function stab(kind) { const a = SE[kind]; a.currentTime = 0; a.play().catch(() => {}); }
+function hype() { if (bgm.paused) { bgm.volume = 0.4; bgm.play().catch(() => {}); } mute.hidden = false; }
 document.addEventListener("click", (e) => {
   if (!e.target.closest(".btn, .when button, .sh, .pk-pack") || e.target.closest("#mute")) return;
-  stab();
-  if (e.target.closest(".when")) { hype(); burst(e.clientX, e.clientY, 40); }
+  const picked = e.target.closest(".when");
+  stab(picked ? "select" : e.target.closest(".line, .sh") ? "send" : "go");
+  if (picked) { hype(); burst(e.clientX, e.clientY, 40); }
 }, true);
 const dancers = () => el("div", { class: "dancers", "aria-hidden": "true" }, img("cat"), img("daruma"), img("dog"), img("mochi"));
 mute.onclick = () => { bgm.muted = !bgm.muted; mute.textContent = bgm.muted ? "音を出す" : "音を消す"; };
@@ -136,8 +133,8 @@ function maker() {
   name.oninput = refresh; refresh();
   show(
     el("p", { class: "small" }, "裏モード"),
-    el("h1", {}, "ドパガキ", el("br"), "専用年賀"),
-    dancers(),
+    el("h1", { class: "first" }, "ドパガキ", el("br"), "専用年賀"),
+    el("div", { class: "pics" }, img("cat"), img("dog")),
     el("p", {}, "踊れ！叩け！開けろ！2027年の運を爆上げ"),
     el("div", { class: "when three" }, ...[["tap", "連打ガチャ"], ["pack", "やば動物パック"], ["dj", "爆踊りDJ"]].map(([v, label]) => el("button", { type: "button", "aria-pressed": String(v === game), onclick: () => { game = v; maker(); } }, label))),
     early && el("div", { class: "when" }, ...[[true, "年末の運試し（すぐ引ける）"], [false, "年賀（元日に解禁）"]].map(([v, label]) => el("button", { type: "button", "aria-pressed": String(v === eve), onclick: () => { eve = v; maker(); } }, label))),
