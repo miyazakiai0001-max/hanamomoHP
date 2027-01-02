@@ -19,25 +19,41 @@
 <link rel="stylesheet" href="/css/style.css?v=22">
 <link rel="stylesheet" href="/css/pages.css?v=22">
 <style>
-.order{max-width:720px;padding-top:24px;padding-bottom:60px}
-.order h1{font-family:"Yomogi",cursive;font-weight:400;font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.5;text-align:center;margin:10px 0 18px}
-.order h2{font-size:1.15rem;margin:34px 0 12px;border-left:6px solid var(--sakura);padding-left:12px}
-.order .notice{background:#fff;border:2px solid var(--sakura);border-radius:18px;padding:14px 18px}
-.order .notice ul{margin:6px 0 0;padding-left:1.2em}
-.order .checks{list-style:none;padding:0;display:grid;gap:10px}
-.order .checks label{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:14px;padding:12px 14px;cursor:pointer}
-.order .checks input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:var(--sakura-deep)}
-.order .picks{display:flex;flex-wrap:wrap;gap:16px}
-.order select{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--sakura)}
-.order .go{display:block;width:100%;text-align:center;text-decoration:none;font:inherit;font-weight:700;color:#fff;background:var(--sakura-deep);border:0;border-radius:40px;padding:14px;cursor:pointer}
-.order .go[hidden]{display:none}
-.order .go:disabled{background:#cdbfba;cursor:not-allowed}
-.order .go.sub{background:var(--brown)}
-.order textarea{width:100%;font:inherit;font-size:.9rem;padding:12px;border-radius:12px;border:1px solid var(--sakura)}
-.order .small{font-size:.85rem;color:var(--brown-soft)}
+body.order-page{background:#fff8f3;color:#33231d;letter-spacing:0}
+.order{max-width:640px;margin:0 auto;padding:20px 16px 56px;font-family:"Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;font-size:17px;line-height:1.8}
+.order h1{font-size:1.6rem;line-height:1.45;margin:0 0 8px;text-align:center}
+.order .intro{text-align:center;margin:0 0 20px}
+.order .card{background:#fff;border:1px solid #e8d6cf;border-radius:16px;padding:20px;margin:0 0 16px}
+.order h2{font-size:1.15rem;margin:0 0 12px;color:#b03a55}
+.order fieldset{border:0;padding:0;margin:0 0 18px}
+.order legend,.order .label{display:block;font-weight:700;margin:0 0 8px;padding:0}
+.order .chips{display:flex;flex-wrap:wrap;gap:8px}
+.order .chips label{position:relative;cursor:pointer}
+.order .chips input{position:absolute;opacity:0}
+.order .chips span{display:block;padding:10px 18px;border:2px solid #d9c3bb;border-radius:30px;background:#fff}
+.order .chips input:checked+span{background:#c2415f;border-color:#c2415f;color:#fff;font-weight:700}
+.order .chips input:focus-visible+span{outline:3px solid #33231d;outline-offset:2px}
+.order .field{margin:0 0 18px}
+.order input[type=text],.order textarea{width:100%;font:inherit;color:inherit;padding:12px;border:2px solid #d9c3bb;border-radius:10px;background:#fff}
+.order .hint{font-size:.9rem;color:#5c463e;margin:6px 0 0}
+.order .card ul{margin:0 0 16px;padding-left:1.2em}
+.order .card li{margin:0 0 6px}
+.order .agree{display:flex;gap:12px;align-items:center;background:#fdebe4;border:2px solid #c2415f;border-radius:12px;padding:14px;font-weight:700;cursor:pointer}
+.order .agree input{width:26px;height:26px;flex:none;accent-color:#c2415f}
+.order .send{display:block;width:100%;font:inherit;font-size:1.15rem;font-weight:700;color:#fff;background:#111;border:0;border-radius:40px;padding:16px;cursor:pointer}
+.order .send:hover{background:#333}
+.order #status{font-weight:700;color:#b03a55;margin:10px 0 0;text-align:center}
+.order #status:empty{margin:0}
+.order #after{margin-top:16px}
+.order #after[hidden]{display:none}
+.order a{color:#9c2f49}
+.order p,.order li{color:#33231d}
+.order #status{color:#b03a55}
+.order .hint{color:#5c463e}
+.order legend{line-height:1.4;margin-bottom:4px}
 </style>
 </head>
-<body class="feat theme-pink">
+<body class="order-page">
 <a class="skip" href="#main">本文へスキップ</a>
 <header class="site-header sub">
   <div class="wrap">
@@ -48,9 +64,7 @@
         <li><a href="/newyear/">お正月特集</a></li>
         <li><a href="/stickers/all/">全スタンプ検索</a></li>
         <li><a href="/blog/">ブログ</a></li>
-        <li><a href="/#new">新着</a></li>
         <li><a href="/goods/">グッズ</a></li>
-        <li><a href="/#note">note</a></li>
         <li><a href="/#faq">よくある質問</a></li>
         <li class="cta"><a class="line-btn" href="https://store.line.me/stickershop/author/2098512/ja" target="_blank" rel="noopener"><span class="line-ico">LINE</span>LINE STOREへ ›</a></li>
       </ul>
@@ -59,59 +73,48 @@
 </header>
 
 <main id="main">
-<div class="wrap order">
-  <p class="crumbs"><a href="/">ホーム</a> › うちの子スタンプ無料制作</p>
-  <h1>うちの子LINEスタンプ<br>無料で作ります</h1>
-  <p class="lead">愛犬・愛猫の写真から、8個セットのLINEスタンプを作ります。制作は無料です。条件は、<b>販売が始まったら1セット購入していただくこと</b>だけです。</p>
+<div class="order">
+  <h1>うちの子LINEスタンプを<br>無料で作ります</h1>
+  <p class="intro">写真から8個セットを制作します。<br>条件は、<b>販売開始後に1セット購入</b>することです。</p>
 
-  <div class="notice">
-    <b>お申し込みの前に</b>
+  <form id="form" novalidate>
+  <section class="card">
+    <h2>1. どんなスタンプにしますか？</h2>
+    <fieldset><legend>動物</legend><div class="chips"><label><input type="radio" name="kind" value="犬" checked><span>犬</span></label><label><input type="radio" name="kind" value="猫"><span>猫</span></label><label><input type="radio" name="kind" value="そのほか"><span>そのほか</span></label></div></fieldset>
+    <fieldset><legend>雰囲気</legend><div class="chips"><label><input type="radio" name="mood" value="かわいい日常あいさつ" checked><span>かわいい日常あいさつ</span></label><label><input type="radio" name="mood" value="敬語・お礼"><span>敬語・お礼</span></label><label><input type="radio" name="mood" value="面白い・ネタ"><span>面白い・ネタ</span></label></div></fieldset>
+    <div class="field"><label class="label" for="breed">犬種・猫種など（空欄でもOK）</label><input type="text" id="breed" maxlength="30" placeholder="例：柴犬"></div>
+    <div class="field" style="margin-bottom:0"><label class="label" for="words">入れてほしい言葉（空欄でもOK）</label><textarea id="words" rows="2" maxlength="80" placeholder="例：おはよう、ありがとう"></textarea>
+    <p class="hint">お名前や連絡先などの個人情報は書かないでください。</p></div>
+  </section>
+
+  <section class="card">
+    <h2>2. ご確認ください</h2>
     <ul>
-      <li>完成したスタンプは<b>全公開</b>されます。ほかの人も購入できます。</li>
-      <li>セキュリティーのため、<b>お名前・住所・電話番号・メールアドレスなどの個人情報は入力も送信もしないでください。</b></li>
+      <li>スタンプは<b>全公開</b>され、<b>ほかの人も購入できます</b></li>
+      <li>販売開始後に、<b>1セット購入</b>してください</li>
+      <li>販売者はhanamomoで、売上もhanamomoのものです</li>
+      <li><b>個人情報は送らないでください</b>（写真の人の顔・住所・表札・車のナンバー・迷子札にもご注意ください）</li>
+      <li>写真は、自分の家の子を撮ったもの（撮影者の許可があるもの）に限ります</li>
+      <li>写真はAIで加工します。完成画像はサイトやSNSで紹介することがあります</li>
+      <li>審査に通らない場合や、時間がかかる場合があります</li>
+      <li>18歳未満の方は、保護者の同意が必要です</li>
     </ul>
-  </div>
+    <label class="agree"><input type="checkbox" id="agree"><span>上の内容すべてに同意します</span></label>
+  </section>
 
-  <h2>お申し込みの流れ</h2>
-  <ol>
-    <li>下の内容を確認して、すべてにチェックする</li>
-    <li>申込文をコピーして、X（<a href="https://x.com/hanamomo2025" target="_blank" rel="noopener">@hanamomo2025</a>）のDMに貼り、写真を1〜3枚送る</li>
-    <li>hanamomoが制作して、LINEに審査を申請する</li>
-    <li>販売が始まったらDMでお知らせするので、1セット購入する</li>
-  </ol>
-
-  <h2>作りたいスタンプ</h2>
-  <p class="picks">
-    <label>動物 <select id="kind"><option>犬</option><option>猫</option><option>そのほかの小動物</option></select></label>
-    <label>雰囲気 <select id="mood"><option>かわいい日常あいさつ</option><option>敬語・お礼</option><option>面白い・ネタ</option></select></label>
-  </p>
-  <p class="small">スタンプに、お名前や呼び名の文字は入れません。</p>
-
-  <h2>同意のチェック（すべて必須）</h2>
-  <ul class="checks">
-      <li><label><input type="checkbox" class="agree"><span>完成したスタンプは<b>LINE STOREで全公開</b>され、<b>ほかの人も購入できる</b>ことに同意します。</span></label></li>
-      <li><label><input type="checkbox" class="agree"><span>販売が始まったら、<b>自分で1セット購入する</b>ことに同意します。</span></label></li>
-      <li><label><input type="checkbox" class="agree"><span>スタンプの販売者はhanamomoで、<b>売上はhanamomoのもの</b>（申込者への支払いはない）ことに同意します。</span></label></li>
-      <li><label><input type="checkbox" class="agree"><span>写真は自分の家の子を撮ったもので、自分で撮影したか、撮影した人の許可があります。</span></label></li>
-      <li><label><input type="checkbox" class="agree"><span><b>個人情報は入力も送信もしません。</b>写真にも、人の顔、住所、表札、車のナンバー、電話番号入りの迷子札などは写っていません。</span></label></li>
-      <li><label><input type="checkbox" class="agree"><span>写真を外部のAI画像作成サービスに読み込ませて加工すること、完成画像をホームページやSNSの紹介に使うことに同意します。</span></label></li>
-      <li><label><input type="checkbox" class="agree"><span>LINEの審査に通らないことや、お届けまで時間がかかることがあると理解しました。</span></label></li>
-      <li><label><input type="checkbox" class="agree"><span>18歳以上です。18歳未満の場合は、保護者の同意があります。</span></label></li>
-  </ul>
-
-  <p><button type="button" id="copy" class="go" disabled>申込文をコピーする</button></p>
-  <p id="status" role="status" class="small">すべてにチェックすると、ボタンが押せます。</p>
-  <textarea id="msg" readonly rows="8" hidden aria-label="申込文"></textarea>
-  <p><a id="dm" class="go sub" href="https://x.com/hanamomo2025" target="_blank" rel="noopener" hidden>XでDMを送る ›</a></p>
-  <noscript><p>申込文のコピーにはJavaScriptを有効にしてください。</p></noscript>
-
-  <h2>写真と販売について</h2>
-  <ul>
-    <li>明るい場所で、顔がはっきり写った写真がおすすめです。</li>
-    <li>お預かりした写真は制作にだけ使い、販売開始後に削除します。</li>
-    <li>販売をやめてほしいときはDMでご連絡ください。販売を停止します（購入済みの方は引き続き使えます）。</li>
-    <li>受付の状況によって、お待ちいただくか、お受けできないことがあります。</li>
-  </ul>
+  <section class="card">
+    <h2>3. XのDMで送る</h2>
+    <button type="submit" class="send">XのDMを開いて送る</button>
+    <p id="status" role="status"></p>
+    <div id="after" hidden>
+      <p><b>DMの画面でやること</b><br>① 入力欄が空なら、貼り付ける<br>② 写真を1〜3枚つけて送信する</p>
+      <textarea id="msg" readonly rows="7" aria-label="申込文"></textarea>
+      <p><a id="dm" target="_blank" rel="noopener">DMの画面が開かないときはこちら</a></p>
+    </div>
+    <p class="hint">Xのアカウントが必要です。このページで入力した内容は、どこにも保存されません。</p>
+  </section>
+  </form>
+  <noscript><p>このページはJavaScriptを有効にしてご利用ください。</p></noscript>
 </div>
 </main>
 <footer><div class="wrap">
@@ -122,27 +125,25 @@
 <script src="/js/main.js" defer></script>
 <script>
 (function(){
-  var boxes=[].slice.call(document.querySelectorAll('.agree')),btn=document.getElementById('copy'),
-      st=document.getElementById('status'),msg=document.getElementById('msg'),dm=document.getElementById('dm');
-  function text(){
-    return ['【うちの子スタンプ申し込み】','動物：'+document.getElementById('kind').value,
-      '雰囲気：'+document.getElementById('mood').value,'',
-      '次の内容すべてに同意します。'].concat(boxes.map(function(x){return '・'+x.parentNode.textContent.trim()}),['',
-      '写真を続けて送ります。']).join('\n');
-  }
-  function update(){
-    var ok=boxes.every(function(b){return b.checked});
-    btn.disabled=!ok; msg.hidden=true; dm.hidden=true;
-    st.textContent=ok?'ボタンを押して、申込文をコピーしてください。':'すべてにチェックすると、ボタンが押せます。';
-  }
-  boxes.concat([].slice.call(document.querySelectorAll('select'))).forEach(function(e){e.addEventListener('change',update)});
-  btn.addEventListener('click',function(){
-    msg.value=text(); msg.hidden=false; dm.hidden=false;
-    function manual(){msg.select(); st.textContent='下の文を選んでコピーし、XのDMに貼ってください。';}
-    if(!navigator.clipboard){manual();return;}
-    navigator.clipboard.writeText(msg.value).then(function(){st.textContent='コピーしました。XのDMに貼って、写真と一緒に送ってください。';},manual);
+  var ID='1919180844092227584';
+  var f=document.getElementById('form'),agree=document.getElementById('agree'),st=document.getElementById('status'),
+      after=document.getElementById('after'),msg=document.getElementById('msg'),dm=document.getElementById('dm');
+  function val(id){return document.getElementById(id).value.trim()}
+  function pick(n){return f.querySelector('input[name="'+n+'"]:checked').value}
+  f.addEventListener('input',function(){after.hidden=true;st.textContent=''});
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(!agree.checked){st.textContent='「同意します」にチェックを入れてください。';agree.focus();return;}
+    var text=['【うちの子スタンプ申し込み】','動物：'+pick('kind'),'雰囲気：'+pick('mood'),
+      '犬種など：'+(val('breed')||'指定なし'),'入れたい言葉：'+(val('words')||'おまかせ'),'',
+      'ページの同意事項（全公開・ほかの人も購入可／販売開始後に1セット購入／個人情報を送らない など）すべてに同意します。'].join('\n');
+    var url='https://x.com/messages/compose?recipient_id='+ID+'&text='+encodeURIComponent(text);
+    msg.value=text;dm.href=url;after.hidden=false;
+    st.textContent='DMの画面を開きました。写真をつけて送信してください。';
+    if(navigator.clipboard){navigator.clipboard.writeText(text).catch(function(){st.textContent='下の申込文をコピーして、DMに貼ってください。'})}
+    var w=window.open(url,'_blank');
+    if(w){w.opener=null}else{st.textContent='下の「DMの画面が開かないときはこちら」を押してください。'}
   });
-  update();
 })();
 </script>
 </body>
