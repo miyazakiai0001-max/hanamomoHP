@@ -76,6 +76,17 @@ body.order-page{background:#fff8f3;color:#33231d;letter-spacing:0}
 .order h2.head{display:flex;align-items:center;gap:10px}
 .order h2.head img{width:56px;height:56px;margin-left:auto}
 @media (min-width:560px){.order .samples{grid-template-columns:repeat(4,1fr)}}
+.order .pointsimg{display:block;width:100%;height:auto;margin:16px 0 4px;border-radius:14px}
+.order .pics{display:grid;gap:8px}
+.order .pics.n3{grid-template-columns:repeat(3,1fr)}
+.order .pics.n2{grid-template-columns:repeat(2,1fr)}
+.order .pics label{position:relative;cursor:pointer}
+.order .pics input{position:absolute;opacity:0}
+.order .pics span{display:block;border:3px solid #d9c3bb;border-radius:14px;overflow:hidden;background:#fff;text-align:center;font-size:.9rem;font-weight:700;line-height:2.4}
+.order .pics img{width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.order .pics input:checked+span{border-color:#c2415f;background:#c2415f;color:#fff}
+.order .pics input:checked+span::after{content:"✓";position:absolute;top:6px;right:8px;width:26px;height:26px;line-height:26px;border-radius:50%;background:#c2415f;color:#fff}
+.order .pics input:focus-visible+span{outline:3px solid #33231d;outline-offset:2px}
 </style>
 </head>
 <body class="order-page">
@@ -101,11 +112,7 @@ body.order-page{background:#fff8f3;color:#33231d;letter-spacing:0}
 <div class="order">
   <h1 class="sr">うちの子LINEスタンプを無料で作ります</h1>
   <img class="banner" src="/images/order/hero.webp" alt="うちの子LINEスタンプ 無料で作ります！" width="1200" height="800">
-  <ul class="points">
-    <li><b>制作</b><strong>無料</strong></li>
-    <li><b>スタンプ</b><strong>8個</strong></li>
-    <li><b>条件</b><strong>1セット<br>購入</strong></li>
-  </ul>
+  <img class="pointsimg" src="/images/order/points.webp" alt="制作無料・8個セット・条件は1セット購入でOK" width="1200" height="400">
 
   <h2 class="band"><span>こんなスタンプができます</span></h2>
   <ul class="samples"><li><img src="/images/order/sample1.webp" alt="柴と黒柴の子犬のスタンプ「おはようございます」" loading="lazy"></li><li><img src="/images/order/sample2.webp" alt="チワワの子犬のスタンプ「ありがとう」" loading="lazy"></li><li><img src="/images/order/sample3.webp" alt="シュナウザーの子犬のスタンプ「おはよう」" loading="lazy"></li><li><img src="/images/order/sample4.webp" alt="黒ラブとラブの子犬のスタンプ「承知しました」" loading="lazy"></li></ul>
@@ -118,6 +125,8 @@ body.order-page{background:#fff8f3;color:#33231d;letter-spacing:0}
   <section class="card">
     <h2 class="head"><span class="num">1</span>どんなスタンプにしますか？<img src="/images/order/step1.webp" alt="" width="240" height="240"></h2>
     <fieldset><legend>動物</legend><div class="chips"><label><input type="radio" name="kind" value="犬" checked><span>犬</span></label><label><input type="radio" name="kind" value="猫"><span>猫</span></label><label><input type="radio" name="kind" value="そのほか"><span>そのほか</span></label></div></fieldset>
+    <fieldset><legend>デザイン（画風）</legend><div class="pics n3"><label><input type="radio" name="style" value="実写風" checked><span><img src="/images/order/style-photo.webp" alt="" width="320" height="320">実写風</span></label><label><input type="radio" name="style" value="イラスト風"><span><img src="/images/order/style-illust.webp" alt="" width="320" height="320">イラスト風</span></label><label><input type="radio" name="style" value="ぬいぐるみ風"><span><img src="/images/order/style-plush.webp" alt="" width="320" height="320">ぬいぐるみ風</span></label></div></fieldset>
+    <fieldset><legend>背景</legend><div class="pics n2"><label><input type="radio" name="bg" value="背景あり" checked><span><img src="/images/order/bg-on.webp" alt="" width="320" height="320">背景あり</span></label><label><input type="radio" name="bg" value="背景なし"><span><img src="/images/order/bg-off.webp" alt="" width="320" height="320">背景なし</span></label></div></fieldset>
     <fieldset><legend>雰囲気</legend><div class="chips"><label><input type="radio" name="mood" value="かわいい日常あいさつ" checked><span>かわいい日常あいさつ</span></label><label><input type="radio" name="mood" value="敬語・お礼"><span>敬語・お礼</span></label><label><input type="radio" name="mood" value="面白い・ネタ"><span>面白い・ネタ</span></label></div></fieldset>
     <div class="field"><label class="label" for="breed">犬種・猫種など（空欄でもOK）</label><input type="text" id="breed" maxlength="30" placeholder="例：柴犬"></div>
     <div class="field" style="margin-bottom:0"><label class="label" for="words">入れてほしい言葉（空欄でもOK）</label><textarea id="words" rows="2" maxlength="80" placeholder="例：おはよう、ありがとう"></textarea>
@@ -167,13 +176,19 @@ body.order-page{background:#fff8f3;color:#33231d;letter-spacing:0}
       after=document.getElementById('after'),msg=document.getElementById('msg'),dm=document.getElementById('dm');
   function val(id){return document.getElementById(id).value.trim()}
   function pick(n){return f.querySelector('input[name="'+n+'"]:checked').value}
+  var STYLE={'実写風':'本物の写真のような実写風','イラスト風':'線のある手描きのかわいいイラスト風','ぬいぐるみ風':'フェルトやボア生地のぬいぐるみ風'},
+      BG={'背景あり':'背景はセリフに合わせた、ふんわりした手描き風（外側は透過）','背景なし':'背景は描かず透過する'};
+  function prompt(){
+    return '添付した写真の子（'+pick('kind')+(val('breed')?'・'+val('breed'):'')+'）をモデルに、'+STYLE[pick('style')]+'のLINEスタンプを8種類作ってください。顔立ちと毛色は写真に合わせ、服は着せず自然なしぐさにする。'
+      +BG[pick('bg')]+'。雰囲気は「'+pick('mood')+'」。入れる言葉は'+(val('words')?'「'+val('words')+'」を含める':'おまかせ')+'。文字は読みやすい手書き風で、縁取りなし。';
+  }
   f.addEventListener('input',function(){after.hidden=true;st.textContent=''});
   f.addEventListener('submit',function(e){
     e.preventDefault();
     if(!agree.checked){st.textContent='「同意します」にチェックを入れてください。';agree.focus();return;}
-    var text=['【うちの子スタンプ申し込み】','動物：'+pick('kind'),'雰囲気：'+pick('mood'),
+    var text=['【うちの子スタンプ申し込み】','動物：'+pick('kind'),'画風：'+pick('style'),'背景：'+pick('bg'),'雰囲気：'+pick('mood'),
       '犬種など：'+(val('breed')||'指定なし'),'入れたい言葉：'+(val('words')||'おまかせ'),'',
-      'ページの同意事項（全公開・ほかの人も購入可／販売開始後に1セット購入／個人情報を送らない など）すべてに同意します。'].join('\n');
+      'ページの同意事項（全公開・ほかの人も購入可／販売開始後に1セット購入／個人情報を送らない など）すべてに同意します。','','【制作用プロンプト】',prompt()].join('\n');
     var url='https://x.com/messages/compose?recipient_id='+ID+'&text='+encodeURIComponent(text);
     msg.value=text;dm.href=url;after.hidden=false;
     st.textContent='DMの画面を開きました。写真をつけて送信してください。';
