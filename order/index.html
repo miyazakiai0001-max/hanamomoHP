@@ -11,6 +11,8 @@
 <meta property="og:site_name" content="hanamomo">
 <meta property="og:title" content="【無料】うちの子LINEスタンプ制作のお申し込み｜hanamomo（はなもも）">
 <meta property="og:description" content="愛犬・愛猫の写真からLINEスタンプを無料で制作します。条件は、販売開始後に1セット購入していただくことだけ。完成したスタンプは一般公開されます。個人情報の入力は不要です。">
+<meta property="og:image" content="https://hanamomo-pets.com/images/order/hero.webp">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://hanamomo-pets.com/order/">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/images/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,6 +53,29 @@ body.order-page{background:#fff8f3;color:#33231d;letter-spacing:0}
 .order #status{color:#b03a55}
 .order .hint{color:#5c463e}
 .order legend{line-height:1.4;margin-bottom:4px}
+.order .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.order .banner{display:block;width:100%;height:auto;border-radius:20px;box-shadow:0 12px 28px -18px rgba(107,74,62,.55)}
+.order .points{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;list-style:none;padding:0;margin:18px auto 8px;max-width:440px}
+.order .points li{aspect-ratio:1;border-radius:50%;background:#fff;border:3px solid #f7a6b1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.3}
+.order .points b{font-size:.85rem}
+.order .points strong{font-size:1.25rem;color:#b03a55}
+.order h2.band{text-align:center;margin:30px 0 14px}
+.order h2.band span{display:inline-block;background:#c2415f;color:#fff;padding:6px 26px;border-radius:30px;font-size:1.05rem}
+.order .samples{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;list-style:none;padding:0;margin:0}
+.order .samples li{background:#fff;border:1px solid #e8d6cf;border-radius:16px;padding:8px;display:grid;place-items:center}
+.order .samples img{width:100%;aspect-ratio:1;object-fit:contain}
+.order .center{text-align:center}
+.order .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;list-style:none;padding:0;margin:0 0 26px}
+.order .steps li{position:relative;background:#fff;border:1px solid #e8d6cf;border-radius:16px;padding:14px 6px 12px;text-align:center;line-height:1.5}
+.order .steps li+li::before{content:"▶";position:absolute;left:-15px;top:45%;color:#c2415f;font-size:.8rem}
+.order .steps img{width:72px;height:72px;margin:0 auto 4px}
+.order .steps b{display:block;font-size:1rem}
+.order .steps small{display:block;font-size:.78rem}
+.order .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#c2415f;color:#fff;font-size:.95rem;font-weight:700;flex:none}
+.order .steps .num{position:absolute;top:-10px;left:-4px}
+.order h2.head{display:flex;align-items:center;gap:10px}
+.order h2.head img{width:56px;height:56px;margin-left:auto}
+@media (min-width:560px){.order .samples{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body class="order-page">
@@ -74,12 +99,24 @@ body.order-page{background:#fff8f3;color:#33231d;letter-spacing:0}
 
 <main id="main">
 <div class="order">
-  <h1>うちの子LINEスタンプを<br>無料で作ります</h1>
-  <p class="intro">写真から8個セットを制作します。<br>条件は、<b>販売開始後に1セット購入</b>することです。</p>
+  <h1 class="sr">うちの子LINEスタンプを無料で作ります</h1>
+  <img class="banner" src="/images/order/hero.webp" alt="うちの子LINEスタンプ 無料で作ります！" width="1200" height="800">
+  <ul class="points">
+    <li><b>制作</b><strong>無料</strong></li>
+    <li><b>スタンプ</b><strong>8個</strong></li>
+    <li><b>条件</b><strong>1セット<br>購入</strong></li>
+  </ul>
+
+  <h2 class="band"><span>こんなスタンプができます</span></h2>
+  <ul class="samples"><li><img src="/images/order/sample1.webp" alt="柴と黒柴の子犬のスタンプ「おはようございます」" loading="lazy"></li><li><img src="/images/order/sample2.webp" alt="チワワの子犬のスタンプ「ありがとう」" loading="lazy"></li><li><img src="/images/order/sample3.webp" alt="シュナウザーの子犬のスタンプ「おはよう」" loading="lazy"></li><li><img src="/images/order/sample4.webp" alt="黒ラブとラブの子犬のスタンプ「承知しました」" loading="lazy"></li></ul>
+  <p class="hint center">※画像は作例です。仕上がりは写真によって変わります。</p>
+
+  <h2 class="band"><span>お申し込みは3ステップ</span></h2>
+  <ol class="steps"><li><span class="num">1</span><img src="/images/order/step1.webp" alt="" width="240" height="240"><b>選ぶ</b><small>雰囲気などを<br>えらぶ</small></li><li><span class="num">2</span><img src="/images/order/step2.webp" alt="" width="240" height="240"><b>同意する</b><small>内容を読んで<br>チェック</small></li><li><span class="num">3</span><img src="/images/order/step3.webp" alt="" width="240" height="240"><b>DMで送る</b><small>写真を1〜3枚<br>つけて送信</small></li></ol>
 
   <form id="form" novalidate>
   <section class="card">
-    <h2>1. どんなスタンプにしますか？</h2>
+    <h2 class="head"><span class="num">1</span>どんなスタンプにしますか？<img src="/images/order/step1.webp" alt="" width="240" height="240"></h2>
     <fieldset><legend>動物</legend><div class="chips"><label><input type="radio" name="kind" value="犬" checked><span>犬</span></label><label><input type="radio" name="kind" value="猫"><span>猫</span></label><label><input type="radio" name="kind" value="そのほか"><span>そのほか</span></label></div></fieldset>
     <fieldset><legend>雰囲気</legend><div class="chips"><label><input type="radio" name="mood" value="かわいい日常あいさつ" checked><span>かわいい日常あいさつ</span></label><label><input type="radio" name="mood" value="敬語・お礼"><span>敬語・お礼</span></label><label><input type="radio" name="mood" value="面白い・ネタ"><span>面白い・ネタ</span></label></div></fieldset>
     <div class="field"><label class="label" for="breed">犬種・猫種など（空欄でもOK）</label><input type="text" id="breed" maxlength="30" placeholder="例：柴犬"></div>
@@ -88,7 +125,7 @@ body.order-page{background:#fff8f3;color:#33231d;letter-spacing:0}
   </section>
 
   <section class="card">
-    <h2>2. ご確認ください</h2>
+    <h2 class="head"><span class="num">2</span>ご確認ください<img src="/images/order/step2.webp" alt="" width="240" height="240"></h2>
     <ul>
       <li>スタンプは<b>全公開</b>され、<b>ほかの人も購入できます</b></li>
       <li>販売開始後に、<b>1セット購入</b>してください</li>
@@ -103,7 +140,7 @@ body.order-page{background:#fff8f3;color:#33231d;letter-spacing:0}
   </section>
 
   <section class="card">
-    <h2>3. XのDMで送る</h2>
+    <h2 class="head"><span class="num">3</span>XのDMで送る<img src="/images/order/step3.webp" alt="" width="240" height="240"></h2>
     <button type="submit" class="send">XのDMを開いて送る</button>
     <p id="status" role="status"></p>
     <div id="after" hidden>
